@@ -219,3 +219,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- CompuFinder: agentes y secretos (SC-000) ---
+# *.json ignora las salidas del scraper; estos JSON sí se versionan:
+!.claude/settings.json
+.claude/settings.local.json
+# variables de entorno (solo se versiona la plantilla sin valores)
+.env.*
+!.env.example
+# salidas de corridas de prueba
+resultado_productos.json
