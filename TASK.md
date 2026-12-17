@@ -41,18 +41,26 @@ Sercoplus, Cyccomputer)? ¿Sercoplus y Cyccomputer dejan de scrapearse?
   - Propuesta: versionar `src/config/de_urls.example.json` (o pasar a `stores.toml`) con la excepción en
     `.gitignore`; las URLs de categorías no son secretas.
   - Done when: un clon limpio puede correr una tienda sin pedir archivos a nadie.
-- [ ] **SC-002** Tests sin red con HTML guardado
-  - `tests/fixtures/<tienda>/*.html` (una página de listado por tienda) + tests de extracción por scraper.
-  - Done when: `uv run pytest` prueba los 4 scrapers sin conexión.
+- [x] **SC-002** Tests sin red con HTML guardado · Spec: `moneda-usd` (E1–E4, B3)
+  - `tests/fixtures/<tienda>/*.html` (listado 2026-12-16 por tienda; CGS e Impacto además con detalle) +
+    `tests/test_extraccion_fixtures.py`. CGS e Impacto: extracción movida a `extract_products_from_html(html)`
+    (BS4 sobre `page.content()`), así se prueba sin navegador.
+  - Done when: `uv run pytest` prueba los 4 scrapers sin conexión. 2026-12-17, pendiente de commit (rama
+    `feat/moneda-usd-parser`).
 
 ## Bloque 1 — Normalización · Spec: `specs/registro-normalizado.md`
 
-- [ ] **SC-003** Parser de precios → `price_usd` / `price_pen` como `Decimal` y moneda publicada
+- [~] **SC-003** Parser de precios → `price_usd` / `price_pen` como `Decimal` y moneda publicada
+  - **Parte de moneda hecha (2026-12-17, pendiente de commit)** · Spec: `../compufinder-workspace/specs/moneda-usd.md`
+    (aprobada; R2, R3, R11, E1–E5, B2, B3, B5, B8, D3, D4): `src/pc_scraper/parsers/precios.py` +
+    `tests/test_precios.py`. Falta de SC-003: lo que no es moneda (marca, MPN, registro común → SC-004/005).
+    El TC se recibe como parámetro; el cliente SUNAT es SC-007. Impacto: el extractor ahora devuelve `precio_usd`.
+  - Decisiones propias a confirmar: `fx_rate` se redondea half-up a 4 decimales y con ese valor se calcula el US$
+    (B8); un monto con un único separador y 3 dígitos detrás (`1,050`) se lee como miles.
   - Formatos: `S/. 50.00` (CGS), `$ 490,00 (S/ 1.680,70)` (Computer Shopper, coma decimal, punto de miles, U+00A0),
     `S/ 435.20` (Impacto).
-  - ❓ CGS e Impacto publican **solo S/**, pero la base exige `price_usd` NOT NULL y la API analiza en US$. Opciones:
-    convertir con un tipo de cambio (¿cuál fuente?), o que el backend permita `price_usd` nulo. Decidir con el
-    backend (contrato).
+  - ~~❓ CGS e Impacto publican solo S/~~: resuelto (ADR 0013 + `moneda-usd`): Impacto publica también US$ (`store`);
+    CGS usa TC SUNAT (`fx`).
 - [ ] **SC-004** Registro normalizado común a todas las tiendas (dataclass o pydantic): `None` en vez de textos
   centinela (`"Sin dato"`), tienda, categoría y fecha de scrape en el registro.
 - [ ] **SC-005** Marca: reutilizar `fetch_brand` para las tiendas sin marca (CGS, MemoryKings) o tomarla de la

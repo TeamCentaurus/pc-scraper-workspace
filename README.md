@@ -45,7 +45,7 @@ pc-scraper-workspace/
 │       │   ├── decorators.py   # reintentos y deduplicación por 'code'
 │       │   ├── executor.py     # paginación concurrente con hilos
 │       │   └── utils.py        # all_brands / fetch_brand (menciona Impacto, Sercoplus, Cyccomputer)
-│       └── parsers/            # vacío: aquí irá la normalización (precios, marcas, MPN)
+│       └── parsers/            # normalización: precios.py (US$/S/, TC, Decimal); luego marcas, MPN
 ├── specs/README.md             # las specs viven en ../compufinder-workspace/specs/scraper/
 ├── pruebas.ipynb               # notebook de exploración con salidas reales de cada tienda
 ├── TASK.md                     # backlog SC-0xx
@@ -85,8 +85,8 @@ Salida: `resultado_productos.json` en la carpeta desde donde se corre.
 | ------ | ------ | ----- | ------- | ---------- | ---------------------------------- |
 | 001 | CGS Computer | cgs-computer.pe | Playwright (`headless=False`) | botón "siguiente" (`li.next a`) | **Solo S/** (`S/. 50.00`) |
 | 002 | Computer Shopper | computershopperu.com | requests + BS4 | `?page=N` hasta que no haya productos | **US$ y S/** (`$ 490,00 (S/ 1.680,70)`) |
-| 003 | MemoryKings | memorykings.pe | requests + BS4 | categoría → subcategorías (una página por subcategoría) | sin muestra en el notebook |
-| 004 | Impacto | impacto.com.pe | Playwright (headless) | `?page=N` hasta que no haya tarjetas | **Solo S/** (`S/ 435.20`) |
+| 003 | MemoryKings | memorykings.pe | requests + BS4 | categoría → subcategorías (una página por subcategoría) | **US$ y S/** (`$ 176.00 ó S/ 619.50`) |
+| 004 | Impacto | impacto.com.pe | Playwright (headless) | `?page=N` hasta que no haya tarjetas | **S/ y US$** (`S/ 808.50` + `o $ 231.00`; fija en S/) |
 
 El scraper anterior (`CompuFinder_scraping`, Airflow) cubría Impacto, Sercoplus y Cyccomputer. Este repo **no**
 tiene Sercoplus ni Cyccomputer.
@@ -102,7 +102,8 @@ Todos los valores son **texto** tal como aparece en la página. Un dato que falt
 | ----- | ---- | ----------- | :-----: | :------------: | :-------------: | :---------: |
 | `id_producto` | texto | Identificador del producto **en la tienda** (único por tienda, no global) | ✅ `data-id-product` | ✅ `data-id-product` | ✅ dígitos de `div.code` | ✅ texto tras `CÓD:` |
 | `nombre` | texto | Título de la publicación. Suele traer el código de fabricante entre paréntesis | ✅ | ✅ `(PN:…)` | ✅ | ✅ `(9080-B650M-A II)` |
-| `precio` | texto | Precio visible, **sin parsear** (moneda, separadores y espacios de la tienda) | ✅ | ✅ | ✅ | ✅ |
+| `precio` | texto | Precio visible, **sin parsear** (moneda, separadores y espacios de la tienda) | ✅ | ✅ | ✅ | ✅ (solo S/) |
+| `precio_usd` | texto | US$ publicado aparte, sin parsear (`o $ 231.00`). Solo Impacto; el resto lo trae dentro de `precio` | ❌ | ❌ | ❌ | ✅ |
 | `marca` | texto | Marca según la tienda | ❌ | ✅ (`Sin marca` si falta) | ❌ | ✅ |
 | `link` | texto (URL) | URL absoluta de la publicación | ✅ | ✅ | ✅ | ✅ |
 | `imagen` | texto (URL) | URL de la imagen principal | ✅ | ✅ | ✅ | ✅ (proxy `_next/image`) |
@@ -115,7 +116,24 @@ Formatos de `precio` vistos:
 | ------ | ------- | ------ | ------- | ----- |
 | 001 CGS | `S/. 50.00` | S/ | `.` | — |
 | 002 C. Shopper | `$ 490,00   (S/ 1.680,70)` (con espacios de no separación U+00A0) | US$ y S/ | `,` | `.` |
-| 004 Impacto | `S/ 435.20` | S/ | `.` | — |
+| 003 MemoryKings | `$ 176.00 ó S/ 619.50` | US$ y S/ | `.` | — |
+| 004 Impacto | `precio` `S/ 808.50` + `precio_usd` `o $ 231.00` | S/ y US$ | `.` | `,` (`S/ 1,403.15`) |
+
+CGS también publica `S/. 1,050.00` en el detalle (miles con `,`).
+
+### 5.1b Precio normalizado (`parsers/precios.py`, spec `moneda-usd`)
+
+`normalizar_precio(texto, texto_usd=None, tc=None, hoy=None)` -> `PrecioNormalizado`:
+
+| Campo | Tipo | Descripción |
+| ----- | ---- | ----------- |
+| `price_pen` | `Decimal` (2 dec.) | Soles publicados; nunca calculados. Obligatorio (si falta, `PrecioInvalido`: la fila se descarta, B2) |
+| `price_usd` | `Decimal` (2 dec.) | US$ publicado (`store`) o `round_half_up(price_pen / fx_rate, 2)` (`fx`, R3) |
+| `price_usd_source` | `'store'` \| `'fx'` | `fx` solo si la fila no publica US$ (hoy CGS, R2) |
+| `fx_rate` | `Decimal` (4 dec.) \| `None` | TC venta SUNAT usado; `None` si `store` |
+| `fx_date` | `date` \| `None` | Día al que corresponde el TC; hasta 7 días antes de la corrida (D3), si no `TipoCambioVencido` (B5) |
+
+El TC llega como parámetro (`TipoCambio(venta, fecha)`); su obtención es SC-007.
 
 Salida de `main.py` (`resultado_productos.json`):
 
