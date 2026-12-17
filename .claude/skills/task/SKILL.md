@@ -33,4 +33,4 @@ Después, subagente `scraper-reviewer` sobre el diff. Corregir lo bloqueante.
 
 1. `TASK.md`: `[x]` con fecha y "pendiente de commit".
 2. `README.md` §5 si cambió algún campo del diccionario de datos.
-3. Proponer el commit (archivos explícitos e IDs) y ejecutarlo solo con aprobación explícita del dueño; el push lo hace el lead (ADR 0015).
+3. Proponer el commit (archivos explícitos e IDs). En agent teams el commit lo hace el lead con aprobación del dueño (ADR 0015, ajuste 2026-12-17); en una sesión solo de este repo, Claude commitea con aprobación explícita del dueño. El push lo hace el lead.

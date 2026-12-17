@@ -53,5 +53,5 @@ uv run python src/pc_scraper/main.py      # corrida de prueba (necesita src/conf
 
 ## Git
 
-Rama corta desde `main` y PR (ADR 0015). Claude commitea solo con aprobación explícita del dueño, con archivos
+Rama corta desde `main` y PR (ADR 0015). En agent teams el commit lo hace el lead con aprobación del dueño (ADR 0015, ajuste 2026-12-17); en una sesión solo de este repo, Claude commitea con aprobación explícita del dueño. Siempre con archivos
 explícitos y los IDs en el mensaje (`SC-003: …`); el push y el PR los hace el lead desde el repo meta.
