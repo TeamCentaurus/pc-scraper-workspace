@@ -61,22 +61,21 @@ Sercoplus, Cyccomputer)? ¿Sercoplus y Cyccomputer dejan de scrapearse?
     `S/ 435.20` (Impacto).
   - ~~❓ CGS e Impacto publican solo S/~~: resuelto (ADR 0013 + `moneda-usd`): Impacto publica también US$ (`store`);
     CGS usa TC SUNAT (`fx`).
-- [ ] **SC-004** Registro normalizado común a todas las tiendas (dataclass o pydantic): `None` en vez de textos
-  centinela (`"Sin dato"`), tienda, categoría y fecha de scrape en el registro.
-- [ ] **SC-005** Marca: reutilizar `fetch_brand` para las tiendas sin marca (CGS, MemoryKings) o tomarla de la
-  página de detalle.
+- [~] **SC-004** Registro normalizado común · Spec: `../compufinder-workspace/specs/carga-scraper.md` (R1, R5–R7, B1, B2, B7). Queda `[~]` hasta que `de_urls.json` tenga `canonical` (depende del dueño).
+  - `src/pc_scraper/registro.py` + `src/pc_scraper/categorias.py` + `tests/test_registro.py`. 2026-12-17, pendiente de
+    commit (rama `feat/carga-scraper`). Pendiente de config: agregar `canonical` a cada ítem de `de_urls.json`
+    (mapeo propuesto al lead para aprobación del dueño; el archivo no está en el repo, SC-001).
+- [x] **SC-005** Marca (R4, D4, E7): `src/pc_scraper/parsers/marcas.py` (lista de marcas canónicas + alias, `Genérico`).
+  2026-12-17, pendiente de commit. Desviación consciente: lista propia de marcas canónicas + alias en vez de reutilizar `core/utils.fetch_brand` (devuelve `OTROS`, sin límites de palabra); su limpieza es SC-006.
 - [ ] **SC-006** Limpieza de lo heredado: `core/` y `scrapers/base.py` vienen del scraper viejo y no se usan
   (`retry_and_consolidate` deduplica por `code`, que los scrapers nuevos no devuelven). Usar o borrar.
 
-- [~] **SC-007** Tipo de cambio (fuente BCRP) · Spec: `../compufinder-workspace/specs/scraper/tipo-cambio-sunat.md` (aprobada)
-  - Hecho (2026-12-17, rama `feat/tipo-cambio-sunat`, pendiente de commit): `src/pc_scraper/tipo_cambio.py`
+- [x] **SC-007** Tipo de cambio (fuente BCRP) · Spec: `../compufinder-workspace/specs/scraper/tipo-cambio-sunat.md` (aprobada)
+  - Hecho (2026-12-17, commit e1981f0 + fixture real pendiente de commit): `src/pc_scraper/tipo_cambio.py`
     (`obtener_tc_vigente`, `RepositorioPostgres` con `source='bcrp'` y `DO NOTHING`, `FuenteBCRP` PD04639PD-PD04640PD,
-    rango 15 días, `parsear_respuesta_bcrp`) + `tests/test_tipo_cambio.py` + `tests/test_fuente_bcrp.py` + `tests/conftest.py`
-    (E1–E5, B1–B3, R1, R3, R4). 76 tests, sin red.
-  - **Pendiente:** reemplazar `tests/fixtures/bcrp/tc-sbs-SINTETICO-PD04639PD-PD04640PD.json` por la respuesta real
-    cuando el dueño autorice 1 consulta (confirmar nombres "Sistema bancario SBS" y anotar D1). El fixture
-    `tc-interbancario-…` es respuesta real de las series equivocadas PD04637PD/PD04638PD y se usa en el test B1.
-  - SUNAT descartada (WAF + reCAPTCHA).
+    rango 15 días) + `tests/test_tipo_cambio.py`, `tests/test_fuente_bcrp.py`, `tests/conftest.py`. 76 tests, sin red.
+  - Fixture real `tests/fixtures/bcrp/tc-sbs-PD04639PD-PD04640PD-2026-12-02_2026-12-17.json`: series "TC Sistema bancario
+    SBS (S/ por US$) - Compra/Venta", 3 decimales, "n.d." también en días hábiles. SUNAT descartada (WAF + reCAPTCHA).
 
 ## Bloque 2 — Datos que la API ya espera
 
@@ -88,21 +87,28 @@ Sercoplus, Cyccomputer)? ¿Sercoplus y Cyccomputer dejan de scrapearse?
 
 ## Bloque 3 — Carga a la base · Spec: `specs/carga-postgres.md`
 
-- [ ] **SC-020** Upsert en `products_company`, `products_brand`, `products_category` (solo `name`; el `slug` lo
-  pone un trigger) y en `products_product` por `code`, sin tocar `group_id`, `group_locked` ni `slug`.
-  - ❓ Formato de `code`: `id_producto` + sufijo de tienda (como el scraper viejo: `…001`) para que no choquen IDs
-    de tiendas distintas. Confirmar con el backend (es la PK y aparece en las URLs del front).
-- [ ] **SC-021** Historial: una fila en `products_price` y `products_stock` por producto y corrida, con
-  `datetime_scraper` en UTC.
-- [ ] **SC-022** Productos que dejan de aparecer: no borrarlos (el backend los marca "no vigentes" por fecha).
-
+- [~] **SC-020, SC-021, SC-022** Carga por tienda · Spec: `../compufinder-workspace/specs/carga-scraper.md` (R1–R3, R6–R9)
+  - Hecho (2026-12-17, pendiente de commit, rama `feat/carga-scraper`): `src/pc_scraper/carga.py` (`Carga`,
+    `ejecutar_carga`; psycopg 3) + `tests/test_carga.py` con un doble en memoria `tests/fake_pg.py`
+    (E1–E5, E9, B2, B3, B6). Catálogos por `name` (la tienda debe existir: `sembrar_tiendas`), upsert solo con las
+    columnas del contrato (nunca `group_id` ni `group_locked`; el `slug` es de los catálogos y lo pone un trigger), price y stock una fila por producto y corrida,
+    una transacción por tienda, `products_scraperun` (R9, B6). Sin DDL ni DELETE.
+  - Tests reales escritos pero **no corridos**: `tests/test_carga_postgres.py` (`pytest -m postgres`, se salta sin
+    `TEST_DATABASE_URL`; E1, E2, E3, B3, B6; README §6). Pendiente de correr con un Postgres efímero + migraciones del
+    backend (Docker aún no funciona en WSL). El doble en memoria no valida SQL.
+  - ❓ Formato exacto de `stores[...]` en error: guardo `{"status": "error", "error": "<NombreDeExcepción>"}` sin el mensaje.
 ## Bloque 4 — Orquestación
 
 - [ ] **SC-030** Corrida diaria (¿Airflow como el viejo, o un job en AWS?). Decidir con la infraestructura nueva
   (el proyecto pasa de GCP a AWS).
-- [ ] **SC-031** Después de cargar: `manage.py refrescar_estadisticas` y `manage.py agrupar_productos` del backend
-  (o el SQL equivalente).
-- [ ] **SC-032** Aviso al front para invalidar la caché (`POST <next>/api/revalidate`, B-63 del contrato del front).
+- [~] **SC-031** Cierre del pipeline · Spec: `carga-scraper` (R10, D2, B5): `src/pc_scraper/cierre.py`
+  (`POST <PIPELINE_URL>/scrape-runs/<id>/close/` con `x-pipeline-secret`; el backend ejecuta estadísticas, agrupado y
+  `finished_at`). `tests/test_cierre.py` (HTTP simulado). 2026-12-17, pendiente de commit. Falta confirmar con
+  `backend-dev` la URL y respuesta exactas (BE-064).
+- [~] **SC-032** Revalidación del front (R11, B4): en `cierre.py`, `POST <REVALIDATE_URL>` con `x-revalidate-secret` y
+  `{"tags": ["catalog"]}`, timeout 10 s, 3 reintentos; si falla, la corrida queda cerrada. Mismas notas.
+- Falta (SC-030): `main` que una todo (config, `de_urls.json` con `canonical`, scrapers, TC, `ejecutar_carga`,
+  `cerrar_pipeline`) y el servicio en `deploy/`.
 
 ---
 

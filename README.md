@@ -69,14 +69,15 @@ Salida: `resultado_productos.json` en la carpeta desde donde se corre.
 
 ```json
 {
-  "001": { "categories": [ { "name": "Procesadores", "url": "https://cgs-computer.pe/categorias/..." } ] },
-  "002": { "categories": [ { "name": "Placas", "url": "https://computershopperu.com/..." } ] },
-  "003": { "categories": [ { "name": "Memorias", "url": ["https://www.memorykings.pe/...", "..."] } ] },
-  "004": { "categories": [ { "name": "Placas madre", "url": "https://www.impacto.com.pe/..." } ] }
+  "001": { "categories": [ { "name": "Procesadores", "canonical": "Procesadores", "url": "https://cgs-computer.pe/categorias/..." } ] },
+  "002": { "categories": [ { "name": "Placas", "canonical": "Placas madre", "url": "https://computershopperu.com/..." } ] },
+  "003": { "categories": [ { "name": "Memorias", "canonical": "Memorias RAM", "url": ["https://www.memorykings.pe/...", "..."] } ] },
+  "004": { "categories": [ { "name": "Placas madre", "canonical": "Placas madre", "url": "https://www.impacto.com.pe/..." } ] }
 }
 ```
 
 - La clave es el **código de tienda** (§4). `url` puede ser un texto o una lista (MemoryKings).
+- `canonical` (obligatorio, spec `carga-scraper` R5): categoría canónica de `src/pc_scraper/categorias.py` (11, D5). `name` es solo el nombre de la tienda y nunca se escribe en la base.
 - ⚠️ El archivo está ignorado por git (`*.json`): quien clona el repo no lo tiene. Ver SC-001 en `TASK.md`.
 
 ## 4. Tiendas
@@ -135,6 +136,15 @@ CGS también publica `S/. 1,050.00` en el detalle (miles con `,`).
 
 El TC llega como parámetro (`TipoCambio(venta, fecha)`); su obtención es SC-007.
 
+### 5.1c Registro normalizado (`registro.py`, spec `carga-scraper` §3.1)
+
+`normalizar_registro(crudo, store_code, category, scraped_at, tc, hoy)` -> `RegistroNormalizado`: `store_code`,
+`store_product_id`, `code` (`<tienda>-<id>`, ≤ 50), `store_name` (nombre canónico de `products_company`), `name` (≤ 200),
+`brand` (publicada y canonizada, inferida del título o `Genérico`), `category` (canónica), `link` (≤ 300), `image`
+(`None` si falta o > 300), los 5 campos de §5.1b, `discount_status`/`discount`/`stock` (`None` hasta SC-011/SC-010) y
+`scraped_at` (UTC, una sola hora por corrida). `normalizar_tienda` aplica R5–R7 (categoría de config, duplicados:
+gana la primera; tienda sin productos = error).
+
 Salida de `main.py` (`resultado_productos.json`):
 
 ```json
@@ -174,3 +184,22 @@ Resumen; el detalle y las reglas están en `../compufinder-workspace/docs/contra
 - Metodología: **spec-driven development**, igual que el backend y el front. Specs en `../compufinder-workspace/specs/scraper/` (plantilla `_plantilla.md`); contexto global en `../compufinder-workspace`.
 - Backlog: `TASK.md` (IDs `SC-0xx`).
 - Ramas: trabajar en una rama y entrar a `main` por pull request.
+
+### Tests de integración con Postgres (`pytest -m postgres`)
+
+`uv run pytest` los **salta** si no existe `TEST_DATABASE_URL`. Cubren E1, E2, E3, B3 y B6 de `carga-scraper` contra el
+esquema real del backend (el doble en memoria `tests/fake_pg.py` no valida SQL). Reglas: la base debe ser **efímera**
+y su nombre debe contener `test` (el test falla antes de escribir si no); **nunca la base de desarrollo**, porque los
+tests hacen `DELETE` de `products_*` al empezar y al terminar.
+
+```bash
+# 1) Postgres efímero (requiere Docker)
+docker run -d --rm --name pg-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=compufinder_test -p 55432:5432 postgres:16
+# 2) Esquema: migraciones del backend contra ESA base (no la de desarrollo)
+#    en ../CompuFinder_BackEnd, con DB_NAME=compufinder_test DB_HOST=localhost DB_PORT=55432 y credenciales de arriba:
+#    uv run python manage.py migrate
+# 3) Correr los tests del scraper
+TEST_DATABASE_URL=postgresql://postgres:test@localhost:55432/compufinder_test uv run pytest -m postgres
+# 4) Bajar el contenedor
+docker stop pg-test
+```
