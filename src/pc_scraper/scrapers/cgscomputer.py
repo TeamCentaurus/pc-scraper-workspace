@@ -3,6 +3,7 @@ from typing import List, Dict, Optional
 from urllib.parse import urljoin
 
 # Importar Playwright y su error específico de Timeout
+from bs4 import BeautifulSoup
 from playwright.async_api import async_playwright, Page, TimeoutError as PlaywrightTimeoutError
 
 # Configurar logging (Reemplaza a los print tradicionales por estándar PEP 8)
@@ -18,34 +19,29 @@ class CGSComputerScraper:
     def __init__(self, base_domain: str = "https://cgs-computer.pe/categorias/"):
         self.base_domain = base_domain
 
-    async def _extract_products_from_page(self, page: Page, current_page_num: int) -> List[Dict[str, str]]:
+    def extract_products_from_html(self, html: str, current_page_num: int = 1) -> List[Dict[str, str]]:
         """
-        Método privado para extraer la información de todas las tarjetas de producto en la página actual.
+        Extrae la información de todas las tarjetas de producto de un HTML de listado
+        (sin red; lo usan los tests).
         """
+        soup = BeautifulSoup(html, "html.parser")
         productos = []
-        tarjetas = page.locator("div.product-inner")
-        total_productos = await tarjetas.count()
 
-        for i in range(total_productos):
-            tarjeta = tarjetas.nth(i)
-            
-            # Selectores
-            nombre_el = tarjeta.locator("div.product-name a").first
-            precio_el = tarjeta.locator("div.product-price.text-center").first
-            imagen_el = tarjeta.locator("img").first
-            produc_el = tarjeta.locator("div.product-links a").first
-            
-            # Extracción segura de texto
-            nombre = await nombre_el.text_content() if await nombre_el.count() > 0 else "Sin nombre"
-            precio = await precio_el.text_content() if await precio_el.count() > 0 else "Sin precio"
-            data_id_product = await produc_el.get_attribute("data-id-product") if await produc_el.count() > 0 else "Sin ID"
+        for tarjeta in soup.select("div.product-inner"):
+            nombre_el = tarjeta.select_one("div.product-name a")
+            precio_el = tarjeta.select_one("div.product-price.text-center")
+            imagen_el = tarjeta.select_one("img")
+            produc_el = tarjeta.select_one("div.product-links a")
 
-            # Extracción segura de atributos
-            href = await nombre_el.get_attribute("href") if await nombre_el.count() > 0 else None
-            url_producto = urljoin(self.base_domain, href) if href else "Sin link"
+            nombre = nombre_el.get_text() if nombre_el else "Sin nombre"
+            precio = precio_el.get_text() if precio_el else "Sin precio"
+            data_id_product = produc_el.get("data-id-product") if produc_el else None
+            data_id_product = str(data_id_product) if data_id_product else "Sin ID"
 
-            src_img = await imagen_el.get_attribute("src") if await imagen_el.count() > 0 else None
-            url_img_completa = urljoin(self.base_domain, src_img) if src_img else "Sin imagen"
+            href = nombre_el.get("href") if nombre_el else None
+            url_producto = urljoin(self.base_domain, str(href)) if href else "Sin link"
+            src_img = imagen_el.get("src") if imagen_el else None
+            url_img_completa = urljoin(self.base_domain, str(src_img)) if src_img else "Sin imagen"
 
             # Validación de integridad de la tarjeta
             if (nombre == "Sin nombre" and url_producto == "Sin link") or data_id_product == "Sin ID":
@@ -53,13 +49,12 @@ class CGSComputerScraper:
 
             productos.append({
                 "pagina": current_page_num,
-                "nombre": nombre.strip(), # type: ignore
-                "precio": precio.strip(), # type: ignore
+                "nombre": nombre.strip(),
+                "precio": precio.strip(),
                 "link": url_producto,
                 "imagen": url_img_completa,
                 "id_producto": data_id_product
             })
-
         return productos
 
     async def _get_next_page_url(self, page: Page) -> Optional[str]:
@@ -111,7 +106,7 @@ class CGSComputerScraper:
                     break
 
                 # 4. Extraer datos y acumularlos
-                productos_de_pagina = await self._extract_products_from_page(page, num_pagina)
+                productos_de_pagina = self.extract_products_from_html(await page.content(), num_pagina)
                 todos_los_productos.extend(productos_de_pagina)
                 logging.info(f"Productos extraídos en la página {num_pagina}: {len(productos_de_pagina)}")
 
