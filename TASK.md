@@ -68,6 +68,16 @@ Sercoplus, Cyccomputer)? ¿Sercoplus y Cyccomputer dejan de scrapearse?
 - [ ] **SC-006** Limpieza de lo heredado: `core/` y `scrapers/base.py` vienen del scraper viejo y no se usan
   (`retry_and_consolidate` deduplica por `code`, que los scrapers nuevos no devuelven). Usar o borrar.
 
+- [~] **SC-007** Tipo de cambio (fuente BCRP) · Spec: `../compufinder-workspace/specs/scraper/tipo-cambio-sunat.md` (aprobada)
+  - Hecho (2026-12-17, rama `feat/tipo-cambio-sunat`, pendiente de commit): `src/pc_scraper/tipo_cambio.py`
+    (`obtener_tc_vigente`, `RepositorioPostgres` con `source='bcrp'` y `DO NOTHING`, `FuenteBCRP` PD04639PD-PD04640PD,
+    rango 15 días, `parsear_respuesta_bcrp`) + `tests/test_tipo_cambio.py` + `tests/test_fuente_bcrp.py` + `tests/conftest.py`
+    (E1–E5, B1–B3, R1, R3, R4). 76 tests, sin red.
+  - **Pendiente:** reemplazar `tests/fixtures/bcrp/tc-sbs-SINTETICO-PD04639PD-PD04640PD.json` por la respuesta real
+    cuando el dueño autorice 1 consulta (confirmar nombres "Sistema bancario SBS" y anotar D1). El fixture
+    `tc-interbancario-…` es respuesta real de las series equivocadas PD04637PD/PD04638PD y se usa en el test B1.
+  - SUNAT descartada (WAF + reCAPTCHA).
+
 ## Bloque 2 — Datos que la API ya espera
 
 - [ ] **SC-010** Stock / disponibilidad por producto (backend: `in_stock`, "Dónde comprarlo").
