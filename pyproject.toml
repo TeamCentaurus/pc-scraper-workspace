@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "beautifulsoup4==4.14.3",
+    "psycopg[binary]>=3.3.10",
     "pylance==7.0.0",
     "pytest-playwright>=0.8.0",
     "python-dotenv==1.2.2",
@@ -15,3 +16,4 @@ dependencies = [
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = ["postgres: integración contra un Postgres efímero con el esquema del backend (requiere TEST_DATABASE_URL)"]
