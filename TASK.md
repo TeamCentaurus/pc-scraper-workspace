@@ -79,7 +79,22 @@ Sercoplus, Cyccomputer)? ¿Sercoplus y Cyccomputer dejan de scrapearse?
 
 ## Bloque 2 — Datos que la API ya espera
 
-- [ ] **SC-010** Stock / disponibilidad por producto (backend: `in_stock`, "Dónde comprarlo").
+- [~] **SC-010** Stock por producto · Spec: `../compufinder-workspace/specs/scraper/stock.md` (aprobada; R1–R5, R7, E1–E7, B1–B4)
+  - Hecho (2026-12-20, pendiente de commit, rama `feat/corrida-y-stock`): `parsers/stock.py` (`parsear_stock`: `+N`/`>N` -> N,
+    agotado -> 0, basura -> None), campo `stock` en los 4 extractores (CGS `div.product-card`, Computer Shopper
+    `span.stock-mini` por prefijo `Stock:`, MemoryKings `div.stock`), `RegistroNormalizado.stock`, aviso por tienda
+    (`sin_stock_marca`, WARNING si > 50 %), `parsers/typesense.py` (lista blanca `stock` + `specs_numero_de_parte`;
+    `price_purchase` nunca se lee) y `tests/test_stock.py` + E7 en `tests/test_carga.py`.
+  - **Falta SC-010b (Impacto), bloqueado:** no tengo el host ni la clave de búsqueda de Typesense (no están en los fixtures; salen del JS del sitio, que exigiría más requests que la única autorizada). el HTML del listado no trae stock. Hace falta el fixture real
+    `tests/fixtures/impacto/typesense-fuentes.json` (respuesta del buscador guardada por el dueño) y reescribir el scraper de
+    Impacto sin Playwright. Hoy `test_e4` usa un documento sintético. Hasta entonces Impacto carga `stock = NULL` (D3).
+  - Pendiente en el meta: `contrato-scraper.md` fila `stock` ("límite inferior si la tienda publica más de N").
+- [~] **SC-015** MPN por producto · Spec: `../compufinder-workspace/specs/mpn-producto.md` (aprobada; R2–R4, E2–E4, E7, B1–B3)
+  - Hecho (2026-12-20, pendiente de commit): `parsers/mpn.py` (`extraer_mpn`: `(PN:...)` en Computer Shopper, último paréntesis en
+    Impacto, `None` en CGS y MemoryKings), `RegistroNormalizado.mpn`, columna `mpn` en el upsert de `carga.py` (R1:
+    sobrescribe; la base de la beta necesita BE-066 aplicada), `tests/test_mpn.py`.
+  - Criterio propio a confirmar (R4 dice "< 5 alfanuméricos"): además se descarta texto con espacios (`2 unidades`, B1) y
+    sin ningún dígito (`OEM`).
 - [ ] **SC-011** Precio sin oferta (tachado) y descuento (backend: BE-029, `discount_pct`).
 - [ ] **SC-012** Destacado / oferta de la tienda (backend: BE-040, home "¿La oferta es real?").
 - [ ] **SC-013** MemoryKings: confirmar si las subcategorías tienen paginación (hoy se lee una sola página por
@@ -99,16 +114,26 @@ Sercoplus, Cyccomputer)? ¿Sercoplus y Cyccomputer dejan de scrapearse?
   - ❓ Formato exacto de `stores[...]` en error: guardo `{"status": "error", "error": "<NombreDeExcepción>"}` sin el mensaje.
 ## Bloque 4 — Orquestación
 
-- [ ] **SC-030** Corrida diaria (¿Airflow como el viejo, o un job en AWS?). Decidir con la infraestructura nueva
-  (el proyecto pasa de GCP a AWS).
+- [~] **SC-030** Corrida completa y Dockerfile · Spec: `../compufinder-workspace/specs/despliegue-beta.md` (R6) + `carga-scraper`
+  - Hecho (2026-12-20, pendiente de commit): `main.py` (`python -m pc_scraper.main`, termina con código != 0 si falla),
+    `corrida.py` (TC -> scrape -> normalizar -> carga -> cierre -> revalidate, todo inyectable), `config_corrida.py`
+    (`DB_*`, `PIPELINE_*`, `REVALIDATE_*`, `DE_URLS_PATH`; loader de `de_urls.json`), `Dockerfile` + `.dockerignore`,
+    `.env.example` con `DE_URLS_PATH`, `tests/test_corrida.py` (corrida contra fixtures con la base en memoria).
+  - Cambios en scrapers para poder correr: CGS `headless=True`; Impacto `scrape_category` arreglado (llamaba a `await` sobre un
+    método síncrono con un `ElementHandle`); MemoryKings `scrape_listing(url)` (de_urls lista subcategorías hoja).
+  - **No verificado:** el `Dockerfile` no se construyó (Docker no funciona en WSL) ni se corrió Chromium. Falta
+    `src/config/de_urls.json` versionado (SC-001): sin él la imagen no corre. Falta SC-033 (publicar en ECR) y las
+    variables `IMAGES_*` (spec `imagenes-s3`).
+  - **S1 (dueño, 2026-12-20):** categoría mixta por título (MemoryKings "Case | Fuentes"): `canonical` puede ser una lista
+    con un `clasificador` en la config (`default`, `reglas` con `palabras`/`regex`/`excluir`); indecidible -> `default` +
+    aviso. `categorias.py`, `tests/test_categoria_mixta.py`. El ítem del borrador de `de_urls` necesita ese `clasificador`.
 - [~] **SC-031** Cierre del pipeline · Spec: `carga-scraper` (R10, D2, B5): `src/pc_scraper/cierre.py`
   (`POST <PIPELINE_URL>/scrape-runs/<id>/close/` con `x-pipeline-secret`; el backend ejecuta estadísticas, agrupado y
   `finished_at`). `tests/test_cierre.py` (HTTP simulado). 2026-12-17, pendiente de commit. Falta confirmar con
   `backend-dev` la URL y respuesta exactas (BE-064).
 - [~] **SC-032** Revalidación del front (R11, B4): en `cierre.py`, `POST <REVALIDATE_URL>` con `x-revalidate-secret` y
   `{"tags": ["catalog"]}`, timeout 10 s, 3 reintentos; si falla, la corrida queda cerrada. Mismas notas.
-- Falta (SC-030): `main` que una todo (config, `de_urls.json` con `canonical`, scrapers, TC, `ejecutar_carga`,
-  `cerrar_pipeline`) y el servicio en `deploy/`.
+- SC-030: el `main` ya une todo (ver arriba); falta el servicio en `deploy/` (lead) y SC-033.
 
 ---
 

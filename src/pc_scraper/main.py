@@ -1,161 +1,63 @@
-import logging
+"""Punto de entrada de la corrida diaria (`python -m pc_scraper.main`; la imagen de Fargate corre esto).
+
+Toda la configuración sale de variables de entorno (ver `.env.example`) y de `de_urls.json` (`DE_URLS_PATH`).
+Termina con código distinto de 0 si la corrida falla (spec despliegue-beta R6). Esto SÍ scrapea las tiendas reales y
+escribe en la base: no se corre sin que el dueño lo pida.
+"""
+
+from __future__ import annotations
+
 import asyncio
-import json
+import logging
 import sys
 from pathlib import Path
 
-# Apuntar únicamente a la carpeta 'src'
 SRC_DIR = Path(__file__).resolve().parent.parent
-sys.path.append(str(SRC_DIR))
+if str(SRC_DIR) not in sys.path:
+    sys.path.append(str(SRC_DIR))
 
-# Importaciones limpias desde la misma raíz (src/)
-from config.setting import path_data_base
-from pc_scraper.scrapers.cgscomputer import CGSComputerScraper
-from pc_scraper.scrapers.cscomputer import ComputerShopperScraper
-from pc_scraper.scrapers.memorykings import MemoryKingsScraper
-from pc_scraper.scrapers.impacto import ImpactoScraper
+from pc_scraper.config_corrida import ConfigCorrida, ConfigInvalida, cargar_de_urls  # noqa: E402
+from pc_scraper.corrida import EXIT_FALLO, Scraper, ejecutar_corrida  # noqa: E402
 
-
-with open(path_data_base, "r", encoding="utf-8") as f:
-    shops_data = json.load(f)
-
-shop_data = shops_data.get('003')
-categories = shop_data.get('categories')
-result = []
-for item in categories:
-    if isinstance(item['url'], list):
-        for u in item['url']:
-            new_item = item.copy()
-            new_item['url'] = u
-            result.append(new_item)
-    else:
-        result.append(item)
-
-data_002 = shops_data.get('002')
-categories_002 = data_002.get('categories')
-
-data_001 = shops_data.get('001')
-categories_001 = data_001.get('categories')
-
-data_004 = shops_data.get('004')
-categories_004 = data_004.get('categories')
-# ==========================================
-# Ejecución del Script de Prueba
-# ==========================================
-if __name__ == '__main__':
-    # scraper = MemoryKingsScraper()
-    # productos_totales = []
-
-    # for categoria in result:
-    #     nombre_cat = categoria.get('name', 'Desconocida')
-    #     logging.info(f"Procesando categoría: {nombre_cat}")
-        
-    #     # Como scrape_category es un generador (yield), iteramos y acumulamos
-    #     for producto in scraper.scrape_category(categoria):
-    #         productos_totales.append(producto)
-
-    # logging.info(f"Scraping finalizado. Total de productos recopilados: {len(productos_totales)}")
-    
-    
-    # productos_shop = []
-    # count_shop = 0
-
-    # logging.basicConfig(level=logging.INFO)
-    # scraper = ComputerShopperScraper()
-
-    # for categoria in categories_002:
-    #     nombre_cat = categoria.get('name', 'Desconocida')
-    #     logging.info(f"Procesando categoría: {nombre_cat}")
-
-    #     productos_en_categoria = []
-    
-    #     for producto in scraper.scrape_category(categoria):
-    #         productos_en_categoria.append(producto)
-
-    #     count_cat = len(productos_en_categoria)
-    #     logging.info(f"Total de productos encontrados en {nombre_cat}: {count_cat}")
-
-    #     productos_shop.append(
-    #         { 
-    #             "categoria": nombre_cat, 
-    #             "cantidad_productos": count_cat,
-    #             "productos": productos_en_categoria 
-    #          }
-    #     )
-    #     count_shop += count_cat
-            
-    # logging.info(f"Scraping finalizado. Total de productos recopilados: {count_shop}")
+logger = logging.getLogger("pc_scraper.main")
 
 
-    # productos_shop = []
+def scrapers_reales() -> dict[str, Scraper]:
+    """Un adaptador por tienda: ítem de `de_urls` -> lista de registros crudos. Importa Playwright solo aquí."""
+    from pc_scraper.scrapers.cgscomputer import CGSComputerScraper
+    from pc_scraper.scrapers.cscomputer import ComputerShopperScraper
+    from pc_scraper.scrapers.impacto import ImpactoScraper
+    from pc_scraper.scrapers.memorykings import MemoryKingsScraper
 
-    # async def main():
-    #     # productos_shop = []
-    #     count_shop = 0
-        
-    #     logging.basicConfig(level=logging.INFO)
-    #     scraper = CGSComputerScraper()
+    cgs, cs, mk, imp = CGSComputerScraper(), ComputerShopperScraper(), MemoryKingsScraper(), ImpactoScraper()
+    return {
+        "001": lambda item: asyncio.run(cgs.scrape_category(item)),
+        "002": lambda item: list(cs.scrape_category(item)),
+        "003": lambda item: list(mk.scrape_listing(item["url"])),  # de_urls lista subcategorías (hojas)
+        "004": lambda item: asyncio.run(imp.scrape_category(item["url"])),
+    }
 
-    #     for categoria in categories_001:
-    #         nombre_cat = categoria.get('name', 'Desconocida')
-    #         logging.info(f"Procesando categoría: {nombre_cat}")
-        
-    #         # Ejecutamos el método principal de la clase
-    #         productos_en_categoria = await scraper.scrape_category(categoria)
 
-    #         count_cat = len(productos_en_categoria)
-    #         logging.info(f"Total de productos encontrados en {nombre_cat}: {count_cat}")
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout)
+    try:
+        from dotenv import load_dotenv
 
-    #         productos_shop.append(
-    #                     { 
-    #                         "categoria": nombre_cat, 
-    #                         "cantidad_productos": count_cat,
-    #                         "productos": productos_en_categoria 
-    #                      }
-    #                 )
-    #         count_shop += count_cat
+        load_dotenv()  # solo desarrollo local; en Fargate las variables vienen de la definición de tarea
+        cfg = ConfigCorrida.desde_entorno()
+        items = cargar_de_urls(cfg.de_urls)
+    except ConfigInvalida as e:
+        logger.error("Configuración inválida: %s", e)
+        return EXIT_FALLO
 
-    #     logging.info(f"Scraping finalizado. Total de productos recopilados: {count_shop}")
+    import psycopg
 
-    # asyncio.run(main())
+    from pc_scraper.tipo_cambio import FuenteBCRP
 
-    productos_shop = []
+    # autocommit: `Carga` abre sus propias transacciones (`conn.transaction()`), una por tienda.
+    with psycopg.connect(**cfg.db.parametros(), autocommit=True) as conn:
+        return ejecutar_corrida(conn, items, scrapers_reales(), FuenteBCRP(), cfg.cierre)
 
-    async def main():
-        # productos_shop = []
-        count_shop = 0
-        
-        logging.basicConfig(level=logging.INFO)
-        scraper = ImpactoScraper()
 
-        for categoria in categories_004:
-            url_cat = categoria.get('url', 'Desconocida')
-            nombre_cat = categoria.get('name', 'Desconocida')
-            logging.info(f"Procesando categoría: {nombre_cat}")
-        
-            # Ejecutamos el método principal de la clase
-            productos_en_categoria = await scraper.scrape_category(url_cat)
-
-            count_cat = len(productos_en_categoria)
-            logging.info(f"Total de productos encontrados en {nombre_cat}: {count_cat}")
-
-            productos_shop.append(
-                        { 
-                            "categoria": nombre_cat, 
-                            "cantidad_productos": count_cat,
-                            "productos": productos_en_categoria 
-                         }
-                    )
-            count_shop += count_cat
-
-        logging.info(f"Scraping finalizado. Total de productos recopilados: {count_shop}")
-
-    asyncio.run(main())
-
-    # -------------------------------------------------------------
-    # OPCIÓN 1: Guardar en un archivo JSON bien formateado (Legible)
-    # -------------------------------------------------------------
-    archivo_json = "resultado_productos.json"
-    with open(archivo_json, "w", encoding="utf-8") as f:
-        json.dump(productos_shop, f, ensure_ascii=False, indent=4)
-    logging.info(f"Resultados guardados exitosamente en: {archivo_json}")
+if __name__ == "__main__":
+    sys.exit(main())
