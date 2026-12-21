@@ -3,6 +3,8 @@ import requests
 from typing import Iterator, Dict, Optional
 from bs4 import BeautifulSoup, Tag
 
+from pc_scraper.parsers.stock import parsear_stock
+
 # Configuración estándar de logging (PEP 8 recomienda evitar print)
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
@@ -62,8 +64,14 @@ class ComputerShopperScraper:
             price = self._safe_get_text(block, "div.product-price-and-shipping span.price.product-price") # type: ignore
             
             # Limpieza del texto de la marca
-            marca_sucia = self._safe_get_text(block, "div.first-prices.mb-2 span.stock-mini") # type: ignore
-            marca = marca_sucia.replace("Marca:", "").strip() if marca_sucia != "Sin dato" else "Sin marca"
+            # Marca y stock comparten la clase `stock-mini`: se distinguen por el prefijo del texto (stock R5).
+            marca, stock = "Sin marca", None
+            for span in block.select("span.stock-mini"):  # type: ignore
+                texto = span.get_text(" ", strip=True)
+                if texto.startswith("Marca:"):
+                    marca = texto.replace("Marca:", "", 1).strip() or "Sin marca"
+                elif texto.startswith("Stock:") or stock is None:
+                    stock = parsear_stock(texto)
 
             yield {
                 'pagina': page_num, # type: ignore
@@ -72,7 +80,8 @@ class ComputerShopperScraper:
                 'link': link,
                 'imagen': image,
                 'marca': marca,
-                'id_producto': data_id_product
+                'id_producto': data_id_product,
+                'stock': stock,
             }
 
     def scrape_category(self, category: dict) -> Iterator[Dict[str, str]]:

@@ -29,7 +29,7 @@ class TiendaNoSembrada(RuntimeError):
 # Columnas de §3 del contrato. NO incluye group_id ni group_locked (`products_product` no tiene slug: está en los catálogos).
 _COLS_PRODUCTO = (
     "company_id", "brand_id", "category_id", "name", "link", "image", "price_usd", "price_pen", "price_usd_source",
-    "fx_rate", "fx_date", "discount_status", "discount", "stock", "datetime_scraper",
+    "fx_rate", "fx_date", "discount_status", "discount", "stock", "mpn", "datetime_scraper",
 )
 SQL_UPSERT_PRODUCTO = (
     "INSERT INTO products_product (code, " + ", ".join(_COLS_PRODUCTO) + ") VALUES ("
@@ -138,7 +138,7 @@ class Carga:
                     [
                         (r.code, company_id, brand_ids[r.brand], cat_ids[r.category], r.name, r.link, r.image,
                          r.price_usd, r.price_pen, r.price_usd_source, r.fx_rate, r.fx_date, r.discount_status,
-                         r.discount, r.stock, r.scraped_at)
+                         r.discount, r.stock, r.mpn, r.scraped_at)
                         for r in registros
                     ],
                 )
