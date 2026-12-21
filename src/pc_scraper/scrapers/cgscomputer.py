@@ -4,6 +4,8 @@ from urllib.parse import urljoin
 
 # Importar Playwright y su error específico de Timeout
 from bs4 import BeautifulSoup
+
+from pc_scraper.parsers.stock import parsear_stock
 from playwright.async_api import async_playwright, Page, TimeoutError as PlaywrightTimeoutError
 
 # Configurar logging (Reemplaza a los print tradicionales por estándar PEP 8)
@@ -32,6 +34,7 @@ class CGSComputerScraper:
             precio_el = tarjeta.select_one("div.product-price.text-center")
             imagen_el = tarjeta.select_one("img")
             produc_el = tarjeta.select_one("div.product-links a")
+            stock_el = tarjeta.select_one("div.product-card")  # `Stock: 2 Und` (spec stock R1)
 
             nombre = nombre_el.get_text() if nombre_el else "Sin nombre"
             precio = precio_el.get_text() if precio_el else "Sin precio"
@@ -53,7 +56,8 @@ class CGSComputerScraper:
                 "precio": precio.strip(),
                 "link": url_producto,
                 "imagen": url_img_completa,
-                "id_producto": data_id_product
+                "id_producto": data_id_product,
+                "stock": parsear_stock(stock_el.get_text(" ", strip=True)) if stock_el else None,
             })
         return productos
 
@@ -81,7 +85,7 @@ class CGSComputerScraper:
         num_pagina = 1
 
         async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=False)
+            browser = await p.chromium.launch(headless=True)  # Fargate no tiene pantalla (spec despliegue-beta R6)
             context = await browser.new_context()
             page = await context.new_page()
 

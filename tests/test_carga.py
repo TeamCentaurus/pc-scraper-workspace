@@ -246,3 +246,22 @@ def test_integracion_normalizar_tienda_y_cargar_con_duplicados():
     p = db.products["003-77"]
     assert p["category_id"] == db.categories["Memorias RAM"] and p["brand_id"] == db.brands["Kingston"]
     assert len(db.prices) == 1 and len(db.stocks) == 1
+
+
+def test_e7_stock_una_fila_por_producto_con_su_valor():
+    """Spec scraper/stock E7 (con el doble en memoria; el real: `-m postgres`)."""
+    db, c = carga()
+    c.cargar_tienda(T0, [r(pid="1", stock=790), r(pid="2", stock=0), r(pid="3", stock=None)])
+    assert {s["code"]: s["stock"] for s in db.stocks} == {"004-1": 790, "004-2": 0, "004-3": None}
+    assert db.products["004-1"]["stock"] == 790 and db.products["004-2"]["stock"] == 0
+
+
+def test_sc015_e7_mpn_se_escribe_y_se_sobrescribe_sin_tocar_columnas_del_backend():
+    """Spec mpn-producto E7, R1: el upsert sobrescribe `mpn` (queda NULL si la tienda dejó de publicarlo)."""
+    db, c = carga()
+    c.cargar_tienda(T0, [r(mpn="PS-TPT-1200FNFAGG-3")])
+    db.products["004-12345"].update(group_id=7, group_locked=True)
+    assert db.products["004-12345"]["mpn"] == "PS-TPT-1200FNFAGG-3"
+    c.cargar_tienda(T1, [r(at=T1, mpn=None)])
+    p = db.products["004-12345"]
+    assert p["mpn"] is None and p["group_id"] == 7 and p["group_locked"] is True

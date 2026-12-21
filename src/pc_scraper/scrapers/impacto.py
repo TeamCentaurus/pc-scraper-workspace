@@ -88,6 +88,7 @@ class ImpactoScraper:
             page = await context.new_page()
 
             num_page = 1
+            vistos: set = set()
             while True:
                 url_actual = self._build_page_url(category_url, num_page)
                 logging.info(f"Navegando a: {url_actual}")
@@ -100,15 +101,14 @@ class ImpactoScraper:
                     logging.info(f"No se encontraron más productos en la página {num_page}. Fin de paginación.")
                     break  # Rompe el bucle, pero conserva los datos recopilados
 
-                tarjetas = await page.query_selector_all(self.selector_tarjetas)
-                logging.info(f"Página {num_page}: {len(tarjetas)} productos detectados.")
-
-                if not tarjetas:
+                # Se extrae del HTML renderizado (igual que los tests); `_extract_product_data` es síncrono.
+                productos = self.extract_products_from_html(await page.content())
+                logging.info(f"Página {num_page}: {len(productos)} productos detectados.")
+                nuevos = [p for p in productos if p["id_producto"] not in vistos]
+                if not nuevos:  # sin tarjetas, o una página que repite las anteriores: fin de paginación
                     break
-
-                for tarjeta in tarjetas:
-                    producto = await self._extract_product_data(tarjeta)
-                    productos_extraidos.append(producto)
+                vistos.update(p["id_producto"] for p in nuevos)
+                productos_extraidos.extend(nuevos)
 
                 num_page += 1
 

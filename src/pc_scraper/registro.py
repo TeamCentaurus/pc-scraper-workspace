@@ -12,6 +12,7 @@ from typing import Iterable, Optional
 
 from pc_scraper.categorias import categoria_canonica
 from pc_scraper.parsers.marcas import MARCA_GENERICA, resolver_marca
+from pc_scraper.parsers.mpn import extraer_mpn
 from pc_scraper.parsers.precios import PrecioInvalido, TipoCambio, normalizar_precio
 
 logger = logging.getLogger(__name__)
@@ -50,7 +51,8 @@ class RegistroNormalizado:
     fx_date: Optional[date] = None
     discount_status: Optional[bool] = None  # SC-011
     discount: Optional[Decimal] = None  # SC-011
-    stock: Optional[int] = None  # SC-010 (D3: NULL hasta entonces)
+    stock: Optional[int] = None  # SC-010: límite inferior si la tienda publica "más de N"; None = sin marca (D3)
+    mpn: Optional[str] = None  # SC-015 (spec mpn-producto R2: texto publicado, recortado, sin normalizar)
 
 
 def _limpio(valor) -> Optional[str]:
@@ -105,6 +107,9 @@ def normalizar_registro(
         )
     except PrecioInvalido as e:
         raise RegistroDescartado(f"{code}: precio inválido ({e})") from e
+    stock = crudo.get("stock")
+    if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:  # B2: nunca un negativo
+        stock = None
     return RegistroNormalizado(
         store_code=store_code,
         store_product_id=pid,
@@ -121,6 +126,8 @@ def normalizar_registro(
         fx_rate=precio.fx_rate,
         fx_date=precio.fx_date,
         scraped_at=scraped_at,
+        stock=stock,
+        mpn=extraer_mpn(store_code, nombre, crudo.get("mpn"), code=code),
     )
 
 
@@ -130,6 +137,7 @@ class ResultadoNormalizacion:
     descartados: int = 0
     duplicados: int = 0
     genericos: int = 0  # D4: productos sin marca detectable
+    sin_stock_marca: int = 0  # stock R4: sin marca de stock reconocible
 
 
 def normalizar_tienda(
@@ -150,7 +158,7 @@ def normalizar_tienda(
     vistos: set[str] = set()
     por_motivo: Counter[str] = Counter()
     for item, crudo in crudos:
-        categoria = categoria_canonica(item)
+        categoria = categoria_canonica(item, str(crudo.get("nombre") or ""))
         try:
             reg = normalizar_registro(
                 crudo, store_code=store_code, category=categoria, scraped_at=scraped_at, tc=tc, hoy=hoy
@@ -168,10 +176,16 @@ def normalizar_tienda(
         vistos.add(reg.code)
         if reg.brand == MARCA_GENERICA:
             res.genericos += 1
+        if reg.stock is None:
+            res.sin_stock_marca += 1
         res.registros.append(reg)
     if res.genericos:
         logger.warning("Tienda %s: %d productos sin marca detectable (marca %r)", store_code, res.genericos,
                        MARCA_GENERICA)
     if not res.registros:
         raise RegistroDescartado(f"tienda {store_code} sin productos cargables (R7)")
+    if res.sin_stock_marca:  # stock R4 / B3: más de la mitad = probable cambio de HTML
+        nivel = logging.WARNING if res.sin_stock_marca * 2 > len(res.registros) else logging.INFO
+        logger.log(nivel, "%s: %d de %d productos sin marca de stock", TIENDAS[store_code], res.sin_stock_marca,
+                   len(res.registros))
     return res

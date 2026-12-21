@@ -5,6 +5,8 @@ from typing import Iterator, Dict, Optional
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
+from pc_scraper.parsers.stock import parsear_stock
+
 # Configuración estándar de logging
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
@@ -109,13 +111,24 @@ class MemoryKingsScraper:
             if image != "Sin dato":
                 image = urljoin(self.base_domain, image)
 
+            stock_el = product.select_one('div.stock')  # `Stock: 2`, `Stock: > 10` (spec stock R1)
             yield {
+                'stock': parsear_stock(stock_el.get_text(" ", strip=True)) if stock_el else None,
                 'nombre': name,
                 'precio': price,
                 'link': link,
                 'imagen': image,
                 'id_producto': product_id,
             }
+
+    def scrape_listing(self, url: str) -> Iterator[Dict[str, str]]:
+        """Productos de UNA página de subcategoría (`/subcategorias/<n>/<slug>`), como las lista `de_urls.json`.
+
+        Una sola página: ❓ si las subcategorías paginan (SC-013).
+        """
+        soup = self._fetch_page(url)
+        if soup:
+            yield from self._extract_products(soup)
 
     def scrape_category(self, category: dict) -> Iterator[Dict[str, str]]:
         """
