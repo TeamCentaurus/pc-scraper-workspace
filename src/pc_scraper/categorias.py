@@ -1,9 +1,10 @@
-"""Categorías canónicas (spec carga-scraper R5, D5). Una lista única para las 4 tiendas."""
+"""Categorías canónicas (spec carga-scraper R5, D5) y descarte por título (R5b, D7). Una lista única de categorías."""
 
 from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from typing import Optional
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ _POR_CLAVE = {c.casefold(): c for c in CATEGORIAS_CANONICAS}
 
 
 class CategoriaInvalida(ValueError):
-    """La URL de `de_urls.json` no declara una categoría canónica válida (R5)."""
+    """El ítem de `de_urls.json` no es usable: categoría canónica (R5) o listas de descarte (R5b) inválidas."""
 
 
 def _canon(valor) -> Optional[str]:
@@ -36,8 +37,54 @@ def _regla_valida(regla: dict) -> str:
 
 
 def validar_item(item: dict) -> None:
-    """Valida la categoría de un ítem de config (sin título): `canonical` simple, o lista + `clasificador` (S1)."""
+    """Valida un ítem de config: `canonical` simple, o lista + `clasificador` (S1), y `descartar`/`conservar` (R5b)."""
     categoria_canonica(item, None, _solo_validar=True)
+    _filtros(item)
+
+
+def _sin_tildes(texto: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+
+
+def _lista(valor, donde: str) -> list[str]:
+    if not isinstance(valor, list) or not valor or not all(isinstance(x, str) and x.strip() for x in valor):
+        raise CategoriaInvalida(f"{donde}: debe ser una lista no vacía de textos")
+    return valor
+
+
+def _patrones(bloque, donde: str) -> list[re.Pattern[str]]:
+    """`{"palabras": [...], "regex": [...]}` -> patrones compilados. Palabras = palabra completa, sin tildes."""
+    if not isinstance(bloque, dict) or not bloque or set(bloque) - {"palabras", "regex"}:
+        raise CategoriaInvalida(f"{donde}: debe traer `palabras` y/o `regex`")
+    patrones = []
+    if "palabras" in bloque:
+        for palabra in _lista(bloque["palabras"], f"{donde}.palabras"):
+            partes = [re.escape(p) for p in _sin_tildes(palabra).split()]
+            patrones.append(re.compile(r"(?<!\w)" + r"\s+".join(partes) + r"(?!\w)", re.IGNORECASE))
+    for regex in _lista(bloque["regex"], f"{donde}.regex") if "regex" in bloque else []:
+        try:
+            patrones.append(re.compile(_sin_tildes(regex), re.IGNORECASE))
+        except re.error as e:
+            raise CategoriaInvalida(f"{donde}: regex inválida {regex!r}: {e}") from e
+    return patrones
+
+
+def _filtros(item: dict) -> tuple[list[re.Pattern[str]], list[re.Pattern[str]]]:
+    nombre = item.get("name")
+    if "descartar" not in item:
+        if "conservar" in item:
+            raise CategoriaInvalida(f"{nombre!r}: `conservar` sin `descartar`")
+        return [], []
+    descartar = _patrones(item["descartar"], f"{nombre!r}.descartar")
+    conservar = _patrones(item["conservar"], f"{nombre!r}.conservar") if "conservar" in item else []
+    return descartar, conservar
+
+
+def descartado_por_titulo(item: dict, titulo: str) -> bool:
+    """R5b / B8: cumple `descartar` y no cumple `conservar`. Sin listas en el ítem, nunca se descarta."""
+    descartar, conservar = _filtros(item)
+    t = _sin_tildes(titulo or "")
+    return any(p.search(t) for p in descartar) and not any(p.search(t) for p in conservar)
 
 
 def categoria_canonica(item: dict, titulo: Optional[str] = None, *, _solo_validar: bool = False) -> str:

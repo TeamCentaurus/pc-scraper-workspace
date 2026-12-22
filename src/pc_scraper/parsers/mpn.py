@@ -45,6 +45,7 @@ def extraer_mpn(store_code: str, nombre: str, mpn_publicado=None, *, code: str =
 
     - `mpn_publicado` (campo explícito de la tienda: Typesense, API): manda si existe.
     - `002` Computer Shopper: `(PN:<mpn>)` en el nombre; `004` Impacto: último paréntesis del nombre (B2).
+    - `005` CompuVision: `cod_esp` de la API (llega como `mpn_publicado`).
     - `001` CGS y `003` MemoryKings: `None` (no está en el listado, D3; "Código interno" no es MPN).
     """
     if mpn_publicado is not None:

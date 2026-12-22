@@ -25,16 +25,19 @@ logger = logging.getLogger("pc_scraper.main")
 def scrapers_reales() -> dict[str, Scraper]:
     """Un adaptador por tienda: ítem de `de_urls` -> lista de registros crudos. Importa Playwright solo aquí."""
     from pc_scraper.scrapers.cgscomputer import CGSComputerScraper
+    from pc_scraper.scrapers.compuvision import CompuVisionScraper
     from pc_scraper.scrapers.cscomputer import ComputerShopperScraper
     from pc_scraper.scrapers.impacto import ImpactoScraper
     from pc_scraper.scrapers.memorykings import MemoryKingsScraper
 
     cgs, cs, mk, imp = CGSComputerScraper(), ComputerShopperScraper(), MemoryKingsScraper(), ImpactoScraper()
+    cv = CompuVisionScraper()  # una instancia por corrida: guarda la tasa y las categorías ya pedidas
     return {
         "001": lambda item: asyncio.run(cgs.scrape_category(item)),
         "002": lambda item: list(cs.scrape_category(item)),
         "003": lambda item: list(mk.scrape_listing(item["url"])),  # de_urls lista subcategorías (hojas)
-        "004": lambda item: asyncio.run(imp.scrape_category(item["url"])),
+        "004": lambda item: imp.scrape_category(item["url"]),
+        "005": cv.scrape_category,
     }
 
 

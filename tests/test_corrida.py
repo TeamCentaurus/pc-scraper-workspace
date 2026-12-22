@@ -19,7 +19,8 @@ from pc_scraper.config_corrida import ConfigCorrida, ConfigInvalida, cargar_de_u
 from pc_scraper.corrida import EXIT_FALLO, EXIT_OK, ejecutar_corrida, hoy_lima
 from pc_scraper.scrapers.cgscomputer import CGSComputerScraper
 from pc_scraper.scrapers.cscomputer import ComputerShopperScraper
-from pc_scraper.scrapers.impacto import ImpactoScraper
+from pc_scraper.parsers.impacto import a_crudo
+from pc_scraper.parsers.typesense import documentos
 from pc_scraper.scrapers.memorykings import MemoryKingsScraper
 from pc_scraper.tipo_cambio import FilaTC
 
@@ -36,7 +37,8 @@ SCRAPERS = {
     "001": lambda item: CGSComputerScraper().extract_products_from_html(_html("cgscomputer")),
     "002": lambda item: list(ComputerShopperScraper()._extract_products(BeautifulSoup(_html("computershopper"), "html.parser"), 1)),
     "003": lambda item: list(MemoryKingsScraper()._extract_products(BeautifulSoup(_html("memorykings"), "html.parser"))),
-    "004": lambda item: ImpactoScraper().extract_products_from_html(_html("impacto")),
+    "004": lambda item: [a_crudo(d, Decimal("3.5"), 1_800_000_000) for d in documentos(
+        json.loads((FIXTURES / "impacto" / "typesense-fuentes.json").read_text(encoding="utf-8")))],
 }
 ITEMS = {c: [{"name": "Fuentes", "canonical": "Fuentes de poder", "url": f"https://t{c}/x"}] for c in SCRAPERS}
 

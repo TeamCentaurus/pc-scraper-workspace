@@ -3,6 +3,7 @@
 Spec: ../compufinder-workspace/specs/moneda-usd.md (SC-002 / SC-003: E1-E4, B3). Fixtures capturados 2026-12-16.
 """
 
+import json
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -11,9 +12,10 @@ import pytest
 from bs4 import BeautifulSoup
 
 from pc_scraper.parsers.precios import TipoCambio, normalizar_precio
+from pc_scraper.parsers.typesense import documentos
 from pc_scraper.scrapers.cgscomputer import CGSComputerScraper
 from pc_scraper.scrapers.cscomputer import ComputerShopperScraper
-from pc_scraper.scrapers.impacto import ImpactoScraper
+from pc_scraper.parsers.impacto import a_crudo
 from pc_scraper.scrapers.memorykings import MemoryKingsScraper
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -39,7 +41,8 @@ def memorykings():
 
 @pytest.fixture(scope="module")
 def impacto():
-    return ImpactoScraper().extract_products_from_html(_html("impacto"))
+    datos = json.loads((FIXTURES / "impacto" / "typesense-fuentes.json").read_text(encoding="utf-8"))
+    return [a_crudo(d, Decimal("3.5"), 1_800_000_000) for d in documentos(datos)]
 
 
 @pytest.fixture(scope="module")
@@ -64,15 +67,11 @@ def test_e2_memorykings_extrae_y_normaliza(memorykings):
         assert normalizar_precio(p["precio"]).price_usd_source == "store"
 
 
-def test_e3_impacto_conserva_el_usd_aparte(impacto):
-    assert len(impacto) == 12
-    assert impacto[0]["precio"] == "S/ 808.50"
-    assert impacto[0]["precio_usd"] == "o $ 231.00"
-    r = normalizar_precio(impacto[0]["precio"], texto_usd=impacto[0]["precio_usd"])
-    assert (r.price_usd, r.price_pen, r.price_usd_source) == (Decimal("231.00"), Decimal("808.50"), "store")
+def test_e3_impacto_entrega_usd_y_soles_de_la_tienda(impacto):
+    assert len(impacto) == 10
     for p in impacto:
-        r = normalizar_precio(p["precio"], texto_usd=p["precio_usd"])
-        assert r.price_usd_source == "store" and r.fx_rate is None
+        r = normalizar_precio(p["precio"])
+        assert r.price_usd_source == "store" and r.fx_rate is None and r.price_usd > 0 and r.price_pen > 0
 
 
 def test_e4_cgs_extrae_y_calcula_fx(cgs):

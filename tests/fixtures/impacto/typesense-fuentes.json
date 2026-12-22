@@ -1,0 +1,155 @@
+{
+ "found": 10,
+ "page": 1,
+ "hits": [
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/P-G650-FT/image_1_20261110_105028_1505.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/P-G650-FT/image_2_20261110_105030_1810.webp\", \"https://impacto.com.pe/default-image3.jpg\", \"https://impacto.com.pe/default-image4.jpg\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "020130",
+    "name": "FUENTE DE PODER GAMBYTE 650W G650W (P-G650-FT) ATX, 80 PLUS WHITE, NO MODULAR",
+    "price_sale": 37.0,
+    "slug": "fuente-de-poder-gambyte-g650w-ps-g650-ftcaja-atx-80-plus-white-no-modular",
+    "specs_marca": "GAMBYTE",
+    "specs_numero_de_parte": "PS-G650-FT",
+    "stock": 785,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 7.5,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/PF700X-HD/image_1_20261110_100035_7827.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PF700X-HD/image_2_20261110_100037_3103.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PF700X-HD/image_3_20261110_100039_4189.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PF700X-HD/image_4_20261110_100041_1953.webp\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "021375",
+    "name": "FUENTE DE PODER DEEPCOOL 700W PF700X (PF700X-HD) ATX, 80 PLUS BRONZE, NO MODULAR",
+    "price_sale": 60.0,
+    "slug": "fuente-de-poder-deepcool-700w-pf700x-80-plus-bronze-pf700x-hd-atx-80-plus-bronze-no-modular-negro",
+    "specs_marca": "DEEP COOL",
+    "specs_numero_de_parte": "PF700X-HD",
+    "stock": 27,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 8.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/CL-750B/image_1_20261117_102445_8130.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CL-750B/image_2_20261117_102446_4911.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CL-750B/image_3_20261117_102447_8451.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CL-750B/image_4_20261117_102448_2754.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CL-750B/image_5_20261117_102450_7798.webp\"]",
+    "min_code": "020727",
+    "name": "FUENTE DE PODER ASROCK 750W CHALLENGER (CL-750B) ATX, 80 PLUS BRONZE, NO MODULAR",
+    "price_sale": 80.0,
+    "slug": "fuente-de-poder-asrock-750w-challenger-cl-750b-atx-80-plus-bronze-no-modular-negro",
+    "specs_marca": "ASROCK",
+    "specs_numero_de_parte": "CL-750B",
+    "stock": 24,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 7.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/NFABG-3%20750W/image_1_20261125_103655_6043.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/NFABG-3%20750W/image_2_20261125_103656_7268.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/NFABG-3%20750W/image_3_20261125_103658_8555.webp\", \"https://impacto.com.pe/default-image4.jpg\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "023135",
+    "name": "FUENTE DE PODER THERMALTAKE 750W SMART BX3 (NFABG-3 750W) ATX, 80 PLUS BRONZE, NO MODULAR",
+    "price_sale": 70.0,
+    "slug": "fuente-de-poder-thermaltake-750w-atx-bronze-80-plus-smart-bx3-no-modular-colo-23135",
+    "specs_marca": "THERMALTAKE",
+    "stock": 10,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/GI-GN600-R%20VER.3.0/image_1_20261110_105035_1470.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/GI-GN600-R%20VER.3.0/image_2_20261110_105036_4126.webp\", \"https://impacto.com.pe/default-image3.jpg\", \"https://impacto.com.pe/default-image4.jpg\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "020129",
+    "name": "FUENTE DE PODER GAMBYTE 600W GN600 (GI-GN600-R VER.3.0) ATX, NO MODULAR",
+    "price_sale": 29.5,
+    "slug": "fuente-de-poder-gambyte-600w-gn600-gi-gn600-r-ver-3-0-atx-caja",
+    "specs_marca": "GAMBYTE",
+    "specs_numero_de_parte": "GI-GN600-R VER.3.0",
+    "stock": 577,
+    "subcategory_name": "Fuentes Básicas y No Certificadas"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/PS-GX750WP-FT/image_1_20260525_115541_1238.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PS-GX750WP-FT/image_2_20260525_114635_7462.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PS-GX750WP-FT/image_3_20260525_114618_1596.webp\", \"https://impacto.com.pe/default-image4.jpg\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "022377",
+    "name": "FUENTE DE PODER GAMBYTE 750W GX750W (GI-R650GB-BC) ATX, 80 PLUS BRONZE, NO MODULAR, PCIE 5.0",
+    "price_sale": 61.0,
+    "slug": "fuente-de-poder-gambyte-750w-gx750w-ps-gx750wp-ft-atx-80-plus-bronze-pcie-5-22377",
+    "specs_marca": "GAMBYTE",
+    "specs_numero_de_parte": "PS-GX750WP-FT",
+    "stock": 1,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/CP-9020258-WW/image_1_20261109_180950_3194.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CP-9020258-WW/image_2_20261109_180951_5687.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CP-9020258-WW/image_3_20261109_180952_5542.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CP-9020258-WW/image_4_20261109_180953_7470.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/CP-9020258-WW/image_5_20261109_180955_3272.webp\"]",
+    "min_code": "022725",
+    "name": "FUENTE DE PODER CORSAIR 1200W RM1200E (CP-9020258-WW) ATX, 80 PLUS GOLD, MODULAR",
+    "price_sale": 195.0,
+    "slug": "fuente-de-poder-corsair-1200w-rm1200e-cp-9020258-ww-atx-80-plus-gold-modula-22725",
+    "specs_marca": "CORSAIR",
+    "specs_numero_de_parte": "CP-9020258-WW",
+    "stock": 1,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF850D-HF0B-JGEU-V2/image_1_20261125_123229_8461.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF850D-HF0B-JGEU-V2/image_2_20261125_123230_9716.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF850D-HF0B-JGEU-V2/image_3_20261125_123231_2178.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF850D-HF0B-JGEU-V2/image_4_20261125_123232_1779.webp\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "023262",
+    "name": "FUENTE DE PODER DEEPCOOL 850W PF850D V2 (R-PF850D-HF0B-JGEU-V2) ATX 80 PLUS SILVER, NO MODULAR, NEGRO",
+    "price_sale": 78.0,
+    "slug": "fuente-de-poder-deepcool-750w-pf850d-v2-r-pf850d-hf0b-jgeu-v2-atx-80-plus-silv-23262",
+    "specs_marca": "DEEP COOL",
+    "specs_numero_de_parte": "R-PF850D-HF0B-JGEU-V2",
+    "stock": 42,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF600X-HD0B-JGUS/image_1_20261110_100050_9360.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF600X-HD0B-JGUS/image_2_20261110_100052_1933.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF600X-HD0B-JGUS/image_3_20261110_100054_7584.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/R-PF600X-HD0B-JGUS/image_4_20261110_100056_3405.webp\", \"https://impacto.com.pe/default-image5.jpg\"]",
+    "min_code": "021374",
+    "name": "FUENTE DE PODER DEEPCOOL 600W PF600X CYBERNETICS (R-PF600X-HD0B-JGUS) ATX, 80 PLUS BRONZE, NO MODULAR",
+    "price_sale": 44.5,
+    "slug": "fuente-de-poder-deepcool-600w-pf600x-80-plus-bronze-pf600x-hd-atx-80-plus-bronze-no-modular-negro",
+    "specs_marca": "DEEP COOL",
+    "specs_numero_de_parte": "R-PF600X-HD0B-JGUS",
+    "stock": 33,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  },
+  {
+   "document": {
+    "category_name": "FUENTES DE PODER",
+    "discount": 0.0,
+    "image": "[\"https://storage.googleapis.com/imagenesimpactoperu6/products/PRIME-750B-BLACK-2/image_1_20261111_153907_8638.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PRIME-750B-BLACK-2/image_2_20261111_153908_8382.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PRIME-750B-BLACK-2/image_3_20261111_153909_7990.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PRIME-750B-BLACK-2/image_4_20261111_153910_6736.webp\", \"https://storage.googleapis.com/imagenesimpactoperu6/products/PRIME-750B-BLACK-2/image_5_20261111_153911_6639.webp\"]",
+    "min_code": "022536",
+    "name": "FUENTE DE PODER ASUS 750W PRIME 750B (PRIME-750B-WHITE) ATX, 80 PLUS BRONZE, NO MODULAR, BLANCO",
+    "price_sale": 89.0,
+    "slug": "fuente-de-poder-asus-750w-prime-750b-prime-750b-white-atx-80-plus-bronze-no-22536",
+    "specs_marca": "ASUS",
+    "specs_numero_de_parte": "PRIME-750B-WHITE",
+    "stock": 30,
+    "subcategory_name": "Fuentes Certificadas Estándar"
+   }
+  }
+ ]
+}

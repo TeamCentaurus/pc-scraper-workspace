@@ -1,12 +1,15 @@
 """Stock por producto (spec scraper/stock: E1–E6, B1–B4, R2–R5, R7). Sin red, con los fixtures de `tests/fixtures/`."""
 
+import json
 import logging
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
 
+from pc_scraper.parsers.impacto import a_crudo
 from pc_scraper.parsers.stock import parsear_stock, stock_desde_valor
 from pc_scraper.parsers.typesense import campos_permitidos, documentos
 from pc_scraper.registro import RegistroDescartado, normalizar_registro, normalizar_tienda
@@ -47,14 +50,18 @@ def test_e3_memorykings_stock():
 
 
 def test_e4_impacto_typesense_lee_stock_y_no_price_purchase():
-    # Fixture SINTÉTICA (forma estándar de Typesense): falta la real `impacto/typesense-fuentes.json` (ver TASK SC-010b).
-    respuesta = {"results": [{"hits": [{"document": {
-        "stock": 790, "specs_numero_de_parte": "100-100000263BOX", "price_purchase": 123.45, "name": "X"}}]}]}
-    (doc,) = documentos(respuesta)
-    campos = campos_permitidos(doc)
-    assert campos == {"stock": 790, "mpn": "100-100000263BOX"}
-    assert "price_purchase" not in repr(campos) and "123.45" not in repr(campos)
-    assert list(documentos({"hits": [{"document": {"stock": 1}}]}))[0]["stock"] == 1  # forma sin multi_search
+    respuesta = json.loads((FIXTURES / "impacto" / "typesense-fuentes.json").read_text(encoding="utf-8"))
+    campos = {d["min_code"]: campos_permitidos(d) for d in documentos(respuesta)}
+    assert campos["020130"] == {"stock": 785, "mpn": "PS-G650-FT"}
+    assert all(isinstance(c["stock"], int) for c in campos.values())
+    # R7: aunque la respuesta lo trajera, nunca sale en los campos ni en el registro
+    doc = {**next(documentos(respuesta)), "price_purchase": 123.45}
+    crudo = a_crudo(doc, Decimal("3.5"), 1_800_000_000)
+    registro = normalizar_registro(crudo, store_code="004", category="Fuentes de poder", scraped_at=T0)
+    for salida in (campos_permitidos(doc), crudo, registro):
+        assert "price_purchase" not in repr(salida) and "123.45" not in repr(salida)
+    assert registro.stock == 785
+    assert list(documentos({"results": [{"hits": [{"document": {"stock": 1}}]}]}))[0]["stock"] == 1  # multi_search
 
 
 @pytest.mark.parametrize("texto", ["Agotado", "Sin stock", "Stock: Sin stock", "No disponible", "Stock: 0"])

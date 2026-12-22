@@ -228,5 +228,7 @@ __marimo__/
 # variables de entorno (solo se versiona la plantilla sin valores)
 .env.*
 !.env.example
+# config de URLs por tienda: no son secretas y sin ella no se puede correr (SC-001). Solo este JSON.
+!src/config/de_urls.json
 # salidas de corridas de prueba
 resultado_productos.json
