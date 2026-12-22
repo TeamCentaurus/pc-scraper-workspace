@@ -15,7 +15,7 @@ class CheckViolation(Exception):
 
 
 class FakePg:
-    def __init__(self, companies=("Impacto", "CGS Computer", "Computer Shopper", "MemoryKings")):
+    def __init__(self, companies=("Impacto", "CGS Computer", "Computer Shopper", "MemoryKings", "CompuVision")):
         self.companies = {n: i for i, n in enumerate(companies, start=1)}
         self.brands, self.categories = {}, {}
         self.products, self.prices, self.stocks, self.runs = {}, [], [], []

@@ -1,0 +1,52 @@
+<!-- Recorte de https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=009 (2026-12-21) -->
+<script>
+    const ctg = '009';
+</script>
+<input type="hidden" value="3.520" id="tasa_cambio">
+
+                        <div class="row shop_container grid">
+                            <div v-for="(item, index) in listaHoja" class="col-md-4 col-6 col-lg-3">
+                                <div class="product">
+                                    <div class="product_img">
+                                        <a :href="'shop-product-detail.php?prod='+item.prod_id">
+                                            <img :src="'../public/img/productos/'+item.imagen1" :alt="item.nombre">
+                                        </a>
+                                        <div class="product_action_box">
+                                            <ul class="list_none pr_action_btn">
+                                                <li class="add-to-cart"><a v-on:click="agregarCarritoProd(index)" href="javascript:void(0);"><i class="icon-basket-loaded"></i> Añadir al carrito</a></li>
+                                                <!--<li><a href="shop-compare.html" class="popup-ajax"><i class="icon-shuffle"></i></a></li>
+                                            <li><a href="shop-quick-view.html" class="popup-ajax"><i class="icon-magnifier-add"></i></a></li>-->
+                                                <li><a href="#"><i class="icon-heart"></i></a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="product_info">
+                                        <h6 class="product_title titulo_prod"><a :href="'shop-product-detail.php?prod='+item.prod_id">{{item.nombre}}</a></h6>
+                                        <div v-if="!item.is_ofert" class="product_price">
+                                            <span class="price">${{formatNumerPrecio(item.precio)}}</span>
+                                            <span class=""><strong>S/. {{getCamBio(item.precio)}}</strong></span>
+                                            <br>
+                                            <br>
+                                            <!--del>$88.00</del>
+                                        <div class="on_sale">
+                                            <span>Ahorra $20.00</span>
+                                        </div-->
+                                        </div>
+                                        <div v-if="item.is_ofert" class="product_price">
+                                            <span class="price">${{formatNumerPrecio(item.precio_ofer)}}</span>
+                                            <del>${{formatNumerPrecio(item.precio)}}</del>
+
+                                        </div>
+                                        <div v-if="item.is_ofert" class="product_price">
+                                            <span class="price">S/.{{getCamBio(item.precio_ofer)}}</span>
+                                            <del>S/.{{getCamBio(item.precio)}}</del>
+                                        </div>
+
+<script>
+            getCamBio(precio) {
+                return (parseFloat(precio) * this.tc).toFixed(2);
+            },
+            establecerTC() {
+                this.tc = parseFloat($("#tasa_cambio").val());
+            },
+</script>

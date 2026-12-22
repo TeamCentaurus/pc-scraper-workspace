@@ -10,7 +10,6 @@ from bs4 import BeautifulSoup
 from pc_scraper.parsers.mpn import extraer_mpn, validar_mpn
 from pc_scraper.registro import normalizar_registro
 from pc_scraper.scrapers.cscomputer import ComputerShopperScraper
-from pc_scraper.scrapers.impacto import ImpactoScraper
 from pc_scraper.scrapers.memorykings import MemoryKingsScraper
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -38,9 +37,9 @@ def test_e2_computershopper_mpn_del_nombre_pn():
 
 
 def test_e3_impacto_mpn_del_parentesis_del_nombre():
-    prods = ImpactoScraper().extract_products_from_html(_html("impacto"))
-    ryzen = next(p for p in prods if "(100-100000263BOX)" in p["nombre"])
-    assert _registro("004", {"nombre": ryzen["nombre"]}).mpn == "100-100000263BOX"
+    """Respaldo cuando el buscador no trae `specs_numero_de_parte` (R3)."""
+    nombre = "PROCESADOR AMD RYZEN 7 5700G 3.8GHZ (100-100000263BOX) AM4, 8 NUCLEOS"
+    assert _registro("004", {"nombre": nombre}).mpn == "100-100000263BOX"
 
 
 def test_e4_memorykings_y_cgs_sin_mpn_y_codigo_interno_no_se_usa():

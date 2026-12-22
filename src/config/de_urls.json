@@ -1,0 +1,464 @@
+{
+  "_nota": "URLs de categorías por tienda (SC-001). `canonical` = una de las 11 de carga-scraper D5. `descartar`/`conservar` filtran por título (R5b). No son secretas.",
+  "001": {
+    "store": "CGS Computer",
+    "categories": [
+      {
+        "name": "Procesadores",
+        "canonical": "Procesadores",
+        "url": "https://cgs-computer.pe/categorias/?p=OQ==&cat=Procesadores"
+      },
+      {
+        "name": "Placas Madre",
+        "canonical": "Placas madre",
+        "url": "https://cgs-computer.pe/categorias/?p=OA==&cat=Placas-Madre"
+      },
+      {
+        "name": "Memorias RAM",
+        "canonical": "Memorias RAM",
+        "url": "https://cgs-computer.pe/categorias/?p=NQ==&cat=Memorias-RAM"
+      },
+      {
+        "name": "Tarjetas de Video",
+        "canonical": "Tarjetas de video",
+        "url": "https://cgs-computer.pe/categorias/?p=MTE=&cat=Tarjetas-de-Video"
+      },
+      {
+        "name": "Almacenamiento",
+        "canonical": "Almacenamiento",
+        "url": "https://cgs-computer.pe/categorias/?p=Mg==&cat=Almacenamiento"
+      },
+      {
+        "name": "Fuentes de Poder",
+        "canonical": "Fuentes de poder",
+        "url": "https://cgs-computer.pe/categorias/?p=NA==&cat=Fuentes-de-Poder"
+      },
+      {
+        "name": "Cases / Gabinetes",
+        "canonical": "Cases",
+        "url": "https://cgs-computer.pe/categorias/?p=Mw==&cat=Cases-/-Gabinetes"
+      },
+      {
+        "name": "Refrigeración / Coolers",
+        "canonical": "Refrigeración",
+        "url": "https://cgs-computer.pe/categorias/?p=MTA=&cat=Refrigeración-/-Coolers"
+      },
+      {
+        "name": "Monitores",
+        "canonical": "Monitores",
+        "url": "https://cgs-computer.pe/categorias/?p=Ng==&cat=Monitores"
+      },
+      {
+        "name": "Laptops",
+        "canonical": "Laptops",
+        "url": [
+          "https://cgs-computer.pe/categorias/?p=MTM=&cat=Laptops",
+          "https://cgs-computer.pe/categorias/?p=Mjk=&cat=Laptops-CGS"
+        ]
+      },
+      {
+        "name": "Periféricos",
+        "canonical": "Periféricos",
+        "url": [
+          "https://cgs-computer.pe/categorias/?p=MTc=&cat=Teclados",
+          "https://cgs-computer.pe/categorias/?p=MTQ=&cat=Mouses",
+          "https://cgs-computer.pe/categorias/?p=MTU=&cat=Audífonos",
+          "https://cgs-computer.pe/categorias/?p=MjA=&cat=Cámara-web",
+          "https://cgs-computer.pe/categorias/?p=MTY=&cat=Micrófonos"
+        ]
+      }
+    ]
+  },
+  "002": {
+    "store": "Computer Shopper",
+    "categories": [
+      {
+        "name": "Procesadores",
+        "canonical": "Procesadores",
+        "url": "https://computershopperu.com/categoria/39-procesadores"
+      },
+      {
+        "name": "Placas madre",
+        "canonical": "Placas madre",
+        "url": "https://computershopperu.com/categoria/32-placas-madre"
+      },
+      {
+        "name": "Memorias RAM PC",
+        "canonical": "Memorias RAM",
+        "url": "https://computershopperu.com/categoria/51-memorias-ram-pc"
+      },
+      {
+        "name": "Tarjeta de video",
+        "canonical": "Tarjetas de video",
+        "url": "https://computershopperu.com/categoria/20-tarjeta-de-video"
+      },
+      {
+        "name": "Almacenamiento",
+        "canonical": "Almacenamiento",
+        "url": "https://computershopperu.com/categoria/36-almacenamiento"
+      },
+      {
+        "name": "Fuente de poder",
+        "canonical": "Fuentes de poder",
+        "url": "https://computershopperu.com/categoria/16-fuente-de-poder"
+      },
+      {
+        "name": "Monitores",
+        "canonical": "Monitores",
+        "url": "https://computershopperu.com/categoria/4-monitores"
+      },
+      {
+        "name": "Refrigeración",
+        "canonical": "Refrigeración",
+        "url": [
+          "https://computershopperu.com/categoria/114-refrigeracion-aire",
+          "https://computershopperu.com/categoria/17-refrigeracion-liquida",
+          "https://computershopperu.com/categoria/15-cooler-para-case"
+        ]
+      },
+      {
+        "name": "Cases",
+        "canonical": "Cases",
+        "url": [
+          "https://computershopperu.com/categoria/31-case-sin-fuente",
+          "https://computershopperu.com/categoria/111-case-con-fuente",
+          "https://computershopperu.com/categoria/112-case-slim"
+        ]
+      },
+      {
+        "name": "Laptops",
+        "canonical": "Laptops",
+        "url": [
+          "https://computershopperu.com/categoria/118-laptop-amd",
+          "https://computershopperu.com/categoria/47-laptop-intel"
+        ]
+      },
+      {
+        "name": "Periféricos",
+        "canonical": "Periféricos",
+        "url": [
+          "https://computershopperu.com/categoria/18-teclados",
+          "https://computershopperu.com/categoria/122-mouse",
+          "https://computershopperu.com/categoria/23-audifonos",
+          "https://computershopperu.com/categoria/140-parlantes-pc",
+          "https://computershopperu.com/categoria/48-camaras-web",
+          "https://computershopperu.com/categoria/145-microfonos"
+        ]
+      }
+    ]
+  },
+  "003": {
+    "store": "MemoryKings",
+    "categories": [
+      {
+        "name": "Procesadores",
+        "canonical": "Procesadores",
+        "url": "https://www.memorykings.pe/subcategorias/26/procesadores"
+      },
+      {
+        "name": "Placas Madre",
+        "canonical": "Placas madre",
+        "url": "https://www.memorykings.pe/subcategorias/27/placas-madre"
+      },
+      {
+        "name": "Memorias: RAM DIMM | SO-DIMM",
+        "canonical": "Memorias RAM",
+        "url": "https://www.memorykings.pe/subcategorias/20/memorias-ram-dimm-so-dimm"
+      },
+      {
+        "name": "Tarjetas Gráficas",
+        "canonical": "Tarjetas de video",
+        "url": [
+          "https://www.memorykings.pe/subcategorias/16/tarjetas-graficas-nvidia-geforce-rtx-quadro",
+          "https://www.memorykings.pe/subcategorias/64/tarjetas-graficas-amd-radeon-rx-intel-arc"
+        ]
+      },
+      {
+        "name": "Discos Duro | Almacenamiento",
+        "canonical": "Almacenamiento",
+        "url": [
+          "https://www.memorykings.pe/subcategorias/57/discos-duro-almacenamiento-interno",
+          "https://www.memorykings.pe/subcategorias/24/discos-duro-almacenamiento-externo"
+        ]
+      },
+      {
+        "name": "Case | Fuentes",
+        "canonical": [
+          "Cases",
+          "Fuentes de poder"
+        ],
+        "url": "https://www.memorykings.pe/subcategorias/29/case-fuentes",
+        "clasificador": {
+          "default": "Cases",
+          "reglas": [
+            {
+              "canonical": "Fuentes de poder",
+              "palabras": [
+                "fuente",
+                "psu",
+                "80 plus"
+              ],
+              "regex": [
+                "\\b\\d{3,4}\\s?w\\b"
+              ],
+              "excluir": [
+                "case con fuente"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Cooler de refrigeración",
+        "canonical": "Refrigeración",
+        "url": "https://www.memorykings.pe/subcategorias/72/cooler-de-refrigeracion"
+      },
+      {
+        "name": "Monitores, Pantallas",
+        "canonical": "Monitores",
+        "url": "https://www.memorykings.pe/subcategorias/31/monitores-pantallas",
+        "descartar": {
+          "palabras": [
+            "proyector",
+            "proyectores",
+            "televisor",
+            "televisores",
+            "television",
+            "tv",
+            "signage",
+            "señalizacion"
+          ]
+        },
+        "conservar": {
+          "palabras": [
+            "monitor"
+          ]
+        }
+      },
+      {
+        "name": "Laptops",
+        "canonical": "Laptops",
+        "url": "https://www.memorykings.pe/subcategorias/19/laptops"
+      },
+      {
+        "name": "Periféricos",
+        "canonical": "Periféricos",
+        "url": [
+          "https://www.memorykings.pe/subcategorias/30/teclados",
+          "https://www.memorykings.pe/subcategorias/32/mouse",
+          "https://www.memorykings.pe/subcategorias/45/audifonos-auriculares-microfonos",
+          "https://www.memorykings.pe/subcategorias/33/parlantes"
+        ]
+      },
+      {
+        "name": "Periféricos: cámaras web",
+        "canonical": "Periféricos",
+        "url": "https://www.memorykings.pe/subcategorias/7/camaras-web-foto-video-streaming-drones",
+        "descartar": {
+          "palabras": [
+            "camara de seguridad",
+            "camara de vigilancia",
+            "videovigilancia",
+            "camara ip",
+            "cctv",
+            "dvr",
+            "nvr",
+            "camara fotografica",
+            "camara digital",
+            "camara instantanea",
+            "camara deportiva",
+            "camara de accion",
+            "dslr",
+            "mirrorless",
+            "gopro",
+            "instax",
+            "drone",
+            "drones",
+            "dron"
+          ]
+        },
+        "conservar": {
+          "palabras": [
+            "webcam",
+            "web cam",
+            "camara web"
+          ]
+        }
+      }
+    ]
+  },
+  "004": {
+    "store": "Impacto",
+    "categories": [
+      {
+        "name": "Procesador",
+        "canonical": "Procesadores",
+        "url": "https://www.impacto.com.pe/search?category=PROCESADOR"
+      },
+      {
+        "name": "Placas madre",
+        "canonical": "Placas madre",
+        "url": "https://www.impacto.com.pe/search?category=PLACAS%20MADRE"
+      },
+      {
+        "name": "Memorias RAM",
+        "canonical": "Memorias RAM",
+        "url": "https://www.impacto.com.pe/search?category=MEMORIAS+RAM"
+      },
+      {
+        "name": "Tarjeta de video",
+        "canonical": "Tarjetas de video",
+        "url": "https://www.impacto.com.pe/search?category=TARJETA+DE+VIDEO"
+      },
+      {
+        "name": "Almacenamiento",
+        "canonical": "Almacenamiento",
+        "url": [
+          "https://www.impacto.com.pe/search?category=ALMACENAMIENTO&subcategory=SSD+y+Alta+Velocidad",
+          "https://www.impacto.com.pe/search?category=ALMACENAMIENTO&subcategory=Discos+Duros+%28HDD%29",
+          "https://www.impacto.com.pe/search?category=ALMACENAMIENTO&subcategory=Disco+Duro+Externo"
+        ]
+      },
+      {
+        "name": "Fuentes de poder",
+        "canonical": "Fuentes de poder",
+        "url": "https://www.impacto.com.pe/search?category=FUENTES+DE+PODER"
+      },
+      {
+        "name": "Cases",
+        "canonical": "Cases",
+        "url": "https://www.impacto.com.pe/search?category=CASES"
+      },
+      {
+        "name": "Refrigeración",
+        "canonical": "Refrigeración",
+        "url": [
+          "https://www.impacto.com.pe/search?category=COOLER",
+          "https://www.impacto.com.pe/search?category=REFRIGERACION+LIQUIDA"
+        ]
+      },
+      {
+        "name": "Monitores",
+        "canonical": "Monitores",
+        "url": "https://www.impacto.com.pe/search?category=MONITORES"
+      },
+      {
+        "name": "Laptops",
+        "canonical": "Laptops",
+        "url": "https://www.impacto.com.pe/search?category=LAPTOP"
+      },
+      {
+        "name": "Periféricos",
+        "canonical": "Periféricos",
+        "url": [
+          "https://www.impacto.com.pe/search?category=TECLADOS+%2F+KIT+%2F+COMBOS",
+          "https://www.impacto.com.pe/search?category=MOUSE+%2F+COMBOS",
+          "https://www.impacto.com.pe/search?category=SONIDO+Y+AURICULARES"
+        ]
+      },
+      {
+        "name": "Periféricos: cámaras web",
+        "canonical": "Periféricos",
+        "url": "https://www.impacto.com.pe/search?category=CAMARAS",
+        "descartar": {
+          "palabras": [
+            "camara de seguridad",
+            "camara de vigilancia",
+            "videovigilancia",
+            "camara ip",
+            "cctv",
+            "dvr",
+            "nvr",
+            "camara fotografica",
+            "camara digital",
+            "camara instantanea",
+            "camara deportiva",
+            "camara de accion",
+            "dslr",
+            "mirrorless",
+            "gopro",
+            "instax",
+            "drone",
+            "drones",
+            "dron"
+          ]
+        },
+        "conservar": {
+          "palabras": [
+            "webcam",
+            "web cam",
+            "camara web"
+          ]
+        }
+      }
+    ]
+  },
+  "005": {
+    "store": "CompuVision",
+    "categories": [
+      {
+        "name": "Procesadores",
+        "canonical": "Procesadores",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=001"
+      },
+      {
+        "name": "Placas madre",
+        "canonical": "Placas madre",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=002"
+      },
+      {
+        "name": "Memoria RAM",
+        "canonical": "Memorias RAM",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=003-044-004&sub=9"
+      },
+      {
+        "name": "Tarjetas gráficas",
+        "canonical": "Tarjetas de video",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=005"
+      },
+      {
+        "name": "Almacenamiento",
+        "canonical": "Almacenamiento",
+        "url": [
+          "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=003-044-004&sub=10",
+          "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=003-044-004&sub=11"
+        ]
+      },
+      {
+        "name": "Fuente de poder",
+        "canonical": "Fuentes de poder",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=009"
+      },
+      {
+        "name": "Case",
+        "canonical": "Cases",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=007"
+      },
+      {
+        "name": "Cooler",
+        "canonical": "Refrigeración",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=008"
+      },
+      {
+        "name": "Monitor",
+        "canonical": "Monitores",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=010"
+      },
+      {
+        "name": "Laptop",
+        "canonical": "Laptops",
+        "url": "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=00123"
+      },
+      {
+        "name": "Periféricos",
+        "canonical": "Periféricos",
+        "url": [
+          "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=012-014",
+          "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=030",
+          "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=011",
+          "https://compuvisionperu.pe/CYM/shop-list-ctg.php?ctg=028"
+        ]
+      }
+    ]
+  }
+}

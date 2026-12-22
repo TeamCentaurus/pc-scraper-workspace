@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import logging
 import re
-from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Iterable, Optional
 
-from pc_scraper.categorias import categoria_canonica
+from pc_scraper.categorias import categoria_canonica, descartado_por_titulo
 from pc_scraper.parsers.marcas import MARCA_GENERICA, resolver_marca
 from pc_scraper.parsers.mpn import extraer_mpn
 from pc_scraper.parsers.precios import PrecioInvalido, TipoCambio, normalizar_precio
@@ -22,8 +21,10 @@ TIENDAS: dict[str, str] = {  # contrato-scraper §3: nombres exactos de `product
     "002": "Computer Shopper",
     "003": "MemoryKings",
     "004": "Impacto",
+    "005": "CompuVision",
 }
 MAX_CODE, MAX_NAME, MAX_URL = 50, 200, 300
+MAX_EJEMPLOS = 5  # R5b: títulos de ejemplo en el aviso de descarte
 _CENTINELAS = {"", "sin dato", "sin id", "sin código", "sin codigo", "sin nombre", "sin link", "sin imagen",
                "sin precio", "none", "null"}
 
@@ -138,6 +139,7 @@ class ResultadoNormalizacion:
     duplicados: int = 0
     genericos: int = 0  # D4: productos sin marca detectable
     sin_stock_marca: int = 0  # stock R4: sin marca de stock reconocible
+    filtrados: int = 0  # R5b: ajenos a la categoría según su título (no son error)
 
 
 def normalizar_tienda(
@@ -151,13 +153,19 @@ def normalizar_tienda(
     """Normaliza todo lo que devolvió una tienda: pares `(item_de_de_urls, registro_crudo)`.
 
     R5: la categoría sale del `canonical` del ítem de config. R6: mismo `code` dos veces -> gana la primera, con aviso.
+    R5b: el ítem puede descartar por título (`descartar`/`conservar`), con un aviso por ítem.
     R7: tienda sin ningún registro normalizado -> `RegistroDescartado` (error de la tienda, no corrida vacía).
     `CategoriaInvalida` (ítem de config sin `canonical` válido) es error de configuración: aborta la tienda.
     """
     res = ResultadoNormalizacion()
     vistos: set[str] = set()
-    por_motivo: Counter[str] = Counter()
+    ajenos: dict[str, list[str]] = {}  # ítem -> títulos descartados (R5b)
     for item, crudo in crudos:
+        titulo = str(crudo.get("nombre") or "")
+        if descartado_por_titulo(item, titulo):
+            res.filtrados += 1
+            ajenos.setdefault(str(item.get("name")), []).append(titulo)
+            continue
         categoria = categoria_canonica(item, str(crudo.get("nombre") or ""))
         try:
             reg = normalizar_registro(
@@ -165,7 +173,6 @@ def normalizar_tienda(
             )
         except RegistroDescartado as e:
             res.descartados += 1
-            por_motivo[str(e)] += 1
             logger.warning("Producto descartado en %s: %s", store_code, e)
             continue
         if reg.code in vistos:  # R6 / B2
@@ -179,6 +186,11 @@ def normalizar_tienda(
         if reg.stock is None:
             res.sin_stock_marca += 1
         res.registros.append(reg)
+    for nombre_item, titulos in ajenos.items():
+        logger.warning("Tienda %s, ítem %r: %d productos descartados por título (R5b). Ejemplos: %s", store_code,
+                       nombre_item, len(titulos), " | ".join(titulos[:MAX_EJEMPLOS]))
+    if res.descartados:  # B1, B2 de moneda, CompuVision R6 (precio 0 o vacío)
+        logger.warning("Tienda %s: %d productos descartados", store_code, res.descartados)
     if res.genericos:
         logger.warning("Tienda %s: %d productos sin marca detectable (marca %r)", store_code, res.genericos,
                        MARCA_GENERICA)

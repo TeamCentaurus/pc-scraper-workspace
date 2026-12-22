@@ -1,7 +1,7 @@
 # Scraper de CompuFinder para ECS Fargate (spec despliegue-beta R6, SC-030). Una tarea = una corrida completa:
 #   docker build -t compufinder-scraper .
 # Toda la configuración llega por variables de entorno (ver .env.example); ningún secreto va en la imagen.
-# `src/config/de_urls.json` entra con `COPY src` (hoy no está versionado: SC-001); si no existe, la corrida
+# `src/config/de_urls.json` entra con `COPY src` (SC-001); si no existe, la corrida
 # termina con error de configuración.
 FROM python:3.11-slim-bookworm
 
@@ -24,7 +24,7 @@ RUN uv sync --frozen --no-dev --no-install-project \
 
 COPY src ./src
 
-# Sin root: Chromium corre con su sandbox.
+# Sin root. (Playwright lanza Chromium sin su sandbox por defecto.)
 RUN useradd --create-home scraper && chmod -R a+rX /ms-playwright
 USER scraper
 

@@ -118,3 +118,14 @@ def test_b6_segunda_corrida_con_otra_running_reciente_no_arranca(conn):
     with pytest.raises(CorridaEnCurso):
         c.iniciar_corrida(T0 + timedelta(hours=1))
     assert _uno(conn, "SELECT count(*) FROM products_scraperun")[0] == 1
+
+
+def test_compuvision_e5_code_005_y_company_compuvision(conn):
+    from test_compuvision import T0 as hora, _registros  # la fixture real de la API, sin red
+
+    Carga(conn).cargar_tienda(hora, _registros().registros)
+    assert _uno(conn, "SELECT count(*), count(*) FILTER (WHERE p.code LIKE '005-%%') FROM products_product p "
+                      "JOIN products_company c ON c.id = p.company_id WHERE c.name = 'CompuVision'") == (8, 8)
+    assert _uno(conn, "SELECT price_usd, price_pen, price_usd_source, fx_rate, stock, mpn FROM products_product "
+                      "WHERE code = '005-334'") == (Decimal("66.00"), Decimal("232.32"), "store", None, 0,
+                                                    "MPE-5501-ACAAB-US")

@@ -4,8 +4,8 @@ Scraper de **CompuFinder**, comparador público de precios de cómputo en Perú.
 y extrae nombre, precio, imagen y link de cada producto. Esos datos alimentan la base de PostgreSQL que expone la API
 (`CompuFinder_BackEnd`, Django) y que consume el frontend (`CompuFinder_FrontEnd`, Next.js).
 
-> **Estado (2026-12-12): prototipo.** Cada scraper extrae y el resultado se guarda en un JSON local. Todavía **no**
-> normaliza precios, **no** escribe en la base y **no** está orquestado (Airflow u otro). Ver `TASK.md`.
+> **Estado (2026-12-21):** la corrida completa (`python -m pc_scraper.main`) scrapea, normaliza, carga en PostgreSQL y
+> cierra el pipeline. Falta publicarla y programarla (SC-033). Pendientes en `TASK.md`.
 
 ---
 
@@ -31,15 +31,16 @@ y extrae nombre, precio, imagen y link de cada producto. Esos datos alimentan la
 pc-scraper-workspace/
 ├── src/
 │   ├── config/
-│   │   ├── setting.py          # carga .env y la ruta del JSON de URLs
-│   │   └── de_urls.json        # URLs de categorías por tienda (NO versionado: .gitignore ignora *.json)
+│   │   ├── setting.py          # heredado; la corrida usa pc_scraper/config_corrida.py
+│   │   └── de_urls.json        # URLs de categorías por tienda (versionado)
 │   └── pc_scraper/
-│       ├── main.py             # script de prueba: corre una tienda y guarda resultado_productos.json
+│       ├── main.py             # punto de entrada de la corrida diaria (todas las tiendas)
 │       ├── scrapers/           # un scraper por tienda (ver §4)
 │       │   ├── cgscomputer.py  # 001 · Playwright
 │       │   ├── cscomputer.py   # 002 · requests + BeautifulSoup
 │       │   ├── memorykings.py  # 003 · requests + BeautifulSoup
-│       │   ├── impacto.py      # 004 · Playwright
+│       │   ├── impacto.py      # 004 · requests (buscador Typesense del sitio)
+│       │   ├── compuvision.py  # 005 · requests (API de listados)
 │       │   └── base.py         # BaseScraper (heredado del scraper viejo; hoy no lo usa ninguno)
 │       ├── core/               # utilidades heredadas del scraper viejo (hoy sin uso, ver TASK.md)
 │       │   ├── decorators.py   # reintentos y deduplicación por 'code'
@@ -58,12 +59,11 @@ pc-scraper-workspace/
 
 ```bash
 uv sync                                   # crea .venv con las versiones de uv.lock
-uv run playwright install chromium        # navegador para CGS e Impacto (una vez)
-# crear src/config/de_urls.json (formato en §3.1; no está en el repo)
-uv run python src/pc_scraper/main.py      # hoy corre solo Impacto (las demás tiendas están comentadas)
+uv run playwright install chromium        # navegador para CGS (una vez)
+uv run python src/pc_scraper/main.py      # corrida completa: TRÁFICO REAL y escritura en la base
 ```
 
-Salida: `resultado_productos.json` en la carpeta desde donde se corre.
+La configuración llega por variables de entorno (lista en `.env.example`). No se corre sin que el dueño lo pida.
 
 ### 3.1 Formato de `src/config/de_urls.json`
 
@@ -77,8 +77,11 @@ Salida: `resultado_productos.json` en la carpeta desde donde se corre.
 ```
 
 - La clave es el **código de tienda** (§4). `url` puede ser un texto o una lista (MemoryKings).
+- Opcional por ítem (spec `carga-scraper` R5b): `descartar` y `conservar`, cada uno con `palabras` y/o `regex`. Un
+  título que cumple `descartar` y no `conservar` no se carga. Sin distinguir mayúsculas ni tildes.
+- CompuVision: `?ctg=<código>[&sub=<n>]`; se llama una vez a su API por `ctg` y `sub` filtra la respuesta.
 - `canonical` (obligatorio, spec `carga-scraper` R5): categoría canónica de `src/pc_scraper/categorias.py` (11, D5). `name` es solo el nombre de la tienda y nunca se escribe en la base.
-- ⚠️ El archivo está ignorado por git (`*.json`): quien clona el repo no lo tiene. Ver SC-001 en `TASK.md`.
+- El archivo se versiona (excepción en `.gitignore`); las URLs no son secretas.
 
 ## 4. Tiendas
 
@@ -87,7 +90,8 @@ Salida: `resultado_productos.json` en la carpeta desde donde se corre.
 | 001 | CGS Computer | cgs-computer.pe | Playwright (`headless=False`) | botón "siguiente" (`li.next a`) | **Solo S/** (`S/. 50.00`) |
 | 002 | Computer Shopper | computershopperu.com | requests + BS4 | `?page=N` hasta que no haya productos | **US$ y S/** (`$ 490,00 (S/ 1.680,70)`) |
 | 003 | MemoryKings | memorykings.pe | requests + BS4 | categoría → subcategorías (una página por subcategoría) | **US$ y S/** (`$ 176.00 ó S/ 619.50`) |
-| 004 | Impacto | impacto.com.pe | Playwright (headless) | `?page=N` hasta que no haya tarjetas | **S/ y US$** (`S/ 808.50` + `o $ 231.00`; fija en S/) |
+| 004 | Impacto | impacto.com.pe | requests (buscador Typesense del sitio) | `page`/`per_page=250` hasta `found` | **US$** (`price_sale` menos `discount`) y S/ = US$ × `exchange_rate` del sitio |
+| 005 | CompuVision | compuvisionperu.pe | requests (API JSON de listados) | sin paginación: categoría entera | **US$** (`66.0000`) y S/ = US$ × la tasa de su página |
 
 El scraper anterior (`CompuFinder_scraping`, Airflow) cubría Impacto, Sercoplus y Cyccomputer. Este repo **no**
 tiene Sercoplus ni Cyccomputer.
@@ -96,7 +100,7 @@ tiene Sercoplus ni Cyccomputer.
 
 ### 5.1 Registro crudo (lo que devuelve cada scraper hoy)
 
-Todos los valores son **texto** tal como aparece en la página. Un dato que falta llega como un texto centinela
+En 001–003 los valores son **texto** tal como aparece en la página (004 y 005 se describen abajo). Un dato que falta llega como un texto centinela
 (`"Sin dato"`, `"Sin precio"`, `"Sin link"`…), no como `None`.
 
 | Campo | Tipo | Descripción | 001 CGS | 002 C. Shopper | 003 MemoryKings | 004 Impacto |
@@ -111,6 +115,31 @@ Todos los valores son **texto** tal como aparece en la página. Un dato que falt
 | `pagina` | entero | Número de página del listado donde se encontró | ✅ | ✅ | ❌ | ❌ |
 | categoría | — | **No va en el registro**: el `main.py` la agrega por fuera (`"categoria"` del lote) | — | — | — | — |
 
+**005 CompuVision** (`parsers/compuvision.py`, spec `tienda-compuvision`) arma el mismo registro desde el JSON de la API:
+
+| Campo | Sale de |
+| ----- | ------- |
+| `id_producto` | `prod_id` (el de la URL del producto) |
+| `nombre` | `nombre` sin espacios sobrantes |
+| `marca` | `marca` |
+| `precio` | `$ <US$> (S/ <soles>)`: US$ = `precio`, o `precio_ofer` si `is_ofert`; soles = `(US$ × tasa_cambio).toFixed(2)`. `None` si es 0 o vacío |
+| `stock` | `int(float(stock))` |
+| `mpn` | `cod_esp` |
+| `link` | `/CYM/shop-product-detail.php?prod=<prod_id>` |
+| `imagen` | `/public/img/productos/<imagen1>` |
+
+**004 Impacto** (`parsers/impacto.py`, spec `scraper/stock` D1) usa el buscador que llena el listado. El host y la clave de
+búsqueda se leen del JavaScript del sitio en cada corrida (no se versionan) y solo se piden los campos necesarios:
+
+| Campo | Sale de |
+| ----- | ------- |
+| `id_producto` | `min_code` a 6 dígitos (el `CÓD:` de la tarjeta) |
+| `nombre`, `marca` | `name`, `specs_marca` |
+| `precio` | `$ <US$> (S/ <soles>)`: US$ = `price_sale`, menos `discount` si la oferta está vigente; soles = US$ × `exchange_rate` de `/api/backend/ecommerce/Configuration` |
+| `stock`, `mpn` | `stock`, `specs_numero_de_parte` |
+| `link` | `/producto/<slug>` |
+| `imagen` | primera de `image` (URL del bucket) |
+
 Formatos de `precio` vistos:
 
 | Tienda | Ejemplo | Moneda | Decimal | Miles |
@@ -118,7 +147,7 @@ Formatos de `precio` vistos:
 | 001 CGS | `S/. 50.00` | S/ | `.` | — |
 | 002 C. Shopper | `$ 490,00   (S/ 1.680,70)` (con espacios de no separación U+00A0) | US$ y S/ | `,` | `.` |
 | 003 MemoryKings | `$ 176.00 ó S/ 619.50` | US$ y S/ | `.` | — |
-| 004 Impacto | `precio` `S/ 808.50` + `precio_usd` `o $ 231.00` | S/ y US$ | `.` | `,` (`S/ 1,403.15`) |
+| 004 Impacto (web) | `S/ 808.50` y `o $ 231.00` | S/ y US$ | `.` | `,` (`S/ 1,403.15`) |
 
 CGS también publica `S/. 1,050.00` en el detalle (miles con `,`).
 
@@ -194,10 +223,11 @@ tests hacen `DELETE` de `products_*` al empezar y al terminar.
 
 ```bash
 # 1) Postgres efímero (requiere Docker)
-docker run -d --rm --name pg-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=compufinder_test -p 55432:5432 postgres:16
-# 2) Esquema: migraciones del backend contra ESA base (no la de desarrollo)
-#    en ../CompuFinder_BackEnd, con DB_NAME=compufinder_test DB_HOST=localhost DB_PORT=55432 y credenciales de arriba:
-#    uv run python manage.py migrate
+docker run -d --rm --name pg-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=compufinder_test -p 127.0.0.1:55432:5432 postgres:16
+# 2) Esquema: migraciones del backend contra ESA base (no la de desarrollo). Django lee HOST y PORT (no DB_HOST ni
+#    DB_PORT): pasarlos TODOS en el comando; lo que falte sale del .env del backend. En ../CompuFinder_BackEnd:
+#    DB_NAME=compufinder_test DB_USER=postgres DB_PASSWORD=test HOST=127.0.0.1 PORT=55432 uv run python manage.py showmigrations
+#    (comprobar que no hay ninguna aplicada: confirma que es la base nueva) y después el mismo comando con `migrate`
 # 3) Correr los tests del scraper
 TEST_DATABASE_URL=postgresql://postgres:test@localhost:55432/compufinder_test uv run pytest -m postgres
 # 4) Bajar el contenedor
