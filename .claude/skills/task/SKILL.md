@@ -18,7 +18,7 @@ Argumentos: `$ARGUMENTS` (uno o más IDs, p. ej. `SC-003`). Si está vacío, tom
 
 ## 2. Implementar
 
-- Una tarea: directamente o con el subagente `scraper-implementer`.
+- Una tarea a la vez, implementada directamente.
 - Tests primero, desde la spec (`test_e1_…`, `test_b2_…`), con HTML guardado. Sin red.
 
 ## 3. Verificar

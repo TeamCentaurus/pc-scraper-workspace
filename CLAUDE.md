@@ -16,7 +16,7 @@ Scrapea a diario las tiendas, normaliza los precios y **escribe** las tablas `pr
 | `../compufinder-workspace/docs/contrato-scraper.md` | **Qué columnas y formatos escribir**, moneda/TC, pipeline | Antes de tocar normalización o carga |
 | `pruebas.ipynb` | Exploración con salidas reales de cada tienda | Para ver formatos reales |
 | `.claude/rules/` | Reglas de código por tema (`scraping`, `carga-db`, `security`) | Se cargan solas |
-| `.claude/agents/`, `.claude/skills/` | `scraper-implementer`, `scraper-reviewer` y `/task SC-0xx` | — |
+| `.claude/agents/`, `.claude/skills/` | `scraper-reviewer` y `/task SC-0xx` | — |
 
 ## Stack
 

@@ -1,6 +1,6 @@
 ---
 name: scraper-reviewer
-description: Revisa cambios (git diff) del scraper contra la spec, el contrato con el backend y las reglas del repo, sin editar nada. Usar después de scraper-implementer o antes de commitear.
+description: Revisa cambios (git diff) del scraper contra la spec, el contrato con el backend y las reglas del repo, sin editar nada. Usar al terminar una tarea, antes de commitear.
 tools: Read, Bash, Grep, Glob
 model: sonnet
 ---
