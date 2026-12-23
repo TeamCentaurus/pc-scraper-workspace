@@ -138,7 +138,7 @@ def test_e4_r4_sin_tasa_valida_es_un_error_claro(html):
 
 def test_e4_la_corrida_carga_las_demas_tiendas():
     scraper, _ = _scraper(Sesion(pagina="<html></html>"))
-    otra = lambda item: [{"id_producto": "1", "nombre": "Laptop ASUS", "precio": "$ 1.00 S/ 3.50", "link": "https://x/1"}]
+    otra = lambda item: [{"id_producto": "1", "nombre": "Laptop ASUS", "precio": "$ 1.00 S/ 3.50", "link": "https://computershopperu.com/1"}]
     cierre = ConfigCierre("http://i", "a", "http://r", "b")
 
     class Http:
@@ -152,7 +152,8 @@ def test_e4_la_corrida_carga_las_demas_tiendas():
     codigo = ejecutar_corrida(db, items, {"002": otra, "005": scraper.scrape_category}, FuenteFalsa(), cierre,
                               http=Http(), ahora=lambda: T0, espera_revalidate=0, repo_tc=RepoFalso())
     assert codigo == EXIT_OK and db.runs[0]["status"] == "partial"
-    assert db.runs[0]["stores"]["005"] == {"status": "error", "error": "ErrorCompuVision"}
+    entrada = db.runs[0]["stores"]["005"]
+    assert (entrada["status"], entrada["error"]) == ("error", "ErrorCompuVision")
     assert set(db.products) == {"002-1"}
 
 

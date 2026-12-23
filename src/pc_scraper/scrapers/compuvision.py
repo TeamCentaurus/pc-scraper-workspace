@@ -32,6 +32,7 @@ class CompuVisionScraper:
             session = requests.Session()
             session.headers.update(HEADERS)
         self.session = session
+        self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
         self._dormir = dormir
         self._peticiones = 0
         self._tasa: Optional[Decimal] = None
@@ -65,6 +66,7 @@ class CompuVisionScraper:
                 "post", URL_API, data={"tipo": "pag-ctg", "ctg": ctg},
                 headers={"Referer": url_listado, "X-Requested-With": "XMLHttpRequest"},
             )
+            self.al_descargar(respuesta.content.decode("utf-8-sig", errors="replace"), "json")
             try:
                 datos = json.loads(respuesta.content.decode("utf-8-sig"))
             except ValueError as e:  # B4 (incluye UnicodeDecodeError)

@@ -12,6 +12,7 @@ from decimal import Decimal
 import pytest
 
 from pc_scraper.carga import Carga, CorridaEnCurso
+from pc_scraper.homologacion import homologar
 from pc_scraper.registro import TIENDAS, RegistroNormalizado
 
 pytestmark = [
@@ -129,3 +130,35 @@ def test_compuvision_e5_code_005_y_company_compuvision(conn):
     assert _uno(conn, "SELECT price_usd, price_pen, price_usd_source, fx_rate, stock, mpn FROM products_product "
                       "WHERE code = '005-334'") == (Decimal("66.00"), Decimal("232.32"), "store", None, 0,
                                                     "MPE-5501-ACAAB-US")
+
+
+def test_salud_referencia_de_la_ultima_corrida_ok(conn):
+    carga = Carga(conn, ahora=lambda: T0)
+    assert carga.referencia("004", ["004-12345"]) is None  # B1
+    run_id = carga.iniciar_corrida(T0)
+    carga.cargar_tienda(T0, [r()])
+    carga.cerrar_estado(run_id, {"004": {"status": "ok", "products": 1}}, ["004"])
+    ref = carga.referencia("004", ["004-12345", "004-otro"])
+    assert ref.productos == 1 and ref.precios_usd == {"004-12345": Decimal("231.00")}
+
+
+def test_homologar_e1_e2_en_postgres_real(conn):
+    """homologacion-productos E1, E2, R10: crea el grupo, respeta `group_locked` y disuelve el que queda con uno."""
+    carga = Carga(conn, ahora=lambda: T0)
+    carga.cargar_tienda(T0, [r(mpn="WDS100T3B0E"), r(pid="2", mpn="OTRO-12345")])
+    carga.cargar_tienda(T0, [r(pid="9", store="005", mpn="WDS100T3B0E"), r(pid="8", store="005", mpn="OTRO-12345")])
+    conn.execute("UPDATE products_product SET group_locked = true WHERE code = '005-8'")
+    conn.commit()
+    assert homologar(conn, T0) == {"mpn": 2, "groups_new": 1, "groups_deleted": 0, "price_alarms": 0}
+    conn.commit()
+    grupo, mpn, nombre = _uno(conn, "SELECT id, mpn, name FROM products_productgroup")
+    assert (mpn, nombre) == ("wds100t3b0e", "P")
+    with conn.cursor() as cur:
+        cur.execute("SELECT code, group_id, group_source FROM products_product ORDER BY code")
+        assert cur.fetchall() == [("004-12345", grupo, "mpn"), ("004-2", None, None), ("005-8", None, None),
+                                  ("005-9", grupo, "mpn")]
+        cur.execute("UPDATE products_product SET mpn = 'CAMBIADO-999' WHERE code = '005-9'")
+    conn.commit()
+    assert homologar(conn, T0)["groups_deleted"] == 1
+    conn.commit()
+    assert _uno(conn, "SELECT count(*) FROM products_productgroup")[0] == 0

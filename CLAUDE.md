@@ -23,8 +23,9 @@ Scrapea a diario las tiendas, normaliza los precios y **escribe** las tablas `pr
 - **Python 3.11** (`.python-version`), dependencias con **uv** (`pyproject.toml` + `uv.lock`, ambos en git).
   `uv sync` crea `.venv/`; `uv run …` lo usa. Agregar una librería: `uv add <paquete>` (dev: `uv add --dev`).
   Nunca `pip install`.
-- **requests + BeautifulSoup** (Computer Shopper, MemoryKings) y **Playwright** (CGS Computer, Impacto).
-- Tests: `pytest` (viene con `pytest-playwright`).
+- **requests + BeautifulSoup** (Computer Shopper, MemoryKings), **requests** contra sus APIs (Impacto, CompuVision) y
+  **Playwright** (solo CGS Computer).
+- Tests: `pytest` (viene con `pytest-playwright`, dependencia de desarrollo).
 
 ## Comandos
 

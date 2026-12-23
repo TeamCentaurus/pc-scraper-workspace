@@ -6,6 +6,7 @@ son error de la tienda. La clave de búsqueda va en un encabezado, nunca en la U
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from decimal import Decimal
@@ -43,6 +44,7 @@ class ImpactoScraper:
             session = requests.Session()
             session.headers.update(HEADERS)
         self.session = session
+        self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
         self._dormir, self._reloj = dormir, reloj
         self._peticiones = 0
         self._preparado: Optional[tuple[ConfigBuscador, Decimal]] = None
@@ -79,6 +81,8 @@ class ImpactoScraper:
         for pagina in range(1, MAX_PAGINAS + 1):
             datos = self._pedir(url, params=parametros_busqueda(category_url, pagina, POR_PAGINA),
                                 headers={"X-TYPESENSE-API-KEY": config.clave}).json()
+            # solo la respuesta (campos de la lista blanca, sin `price_purchase` ni la clave de búsqueda)
+            self.al_descargar(json.dumps(datos, ensure_ascii=False), "json")
             if not isinstance(datos, dict) or not isinstance(datos.get("hits"), list):
                 raise ErrorImpacto("el buscador no devolvió una lista de resultados")
             docs = list(documentos(datos))

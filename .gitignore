@@ -232,3 +232,5 @@ __marimo__/
 !src/config/de_urls.json
 # salidas de corridas de prueba
 resultado_productos.json
+# copias de salud (salud-y-reparacion R3)
+snapshots/

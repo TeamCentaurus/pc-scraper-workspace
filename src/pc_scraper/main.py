@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -16,13 +17,15 @@ SRC_DIR = Path(__file__).resolve().parent.parent
 if str(SRC_DIR) not in sys.path:
     sys.path.append(str(SRC_DIR))
 
+from pc_scraper.aviso import canal_desde_entorno  # noqa: E402
 from pc_scraper.config_corrida import ConfigCorrida, ConfigInvalida, cargar_de_urls  # noqa: E402
+from pc_scraper.copias import CARPETA, Capturas  # noqa: E402
 from pc_scraper.corrida import EXIT_FALLO, Scraper, ejecutar_corrida  # noqa: E402
 
 logger = logging.getLogger("pc_scraper.main")
 
 
-def scrapers_reales() -> dict[str, Scraper]:
+def scrapers_reales(capturas: Capturas) -> dict[str, Scraper]:
     """Un adaptador por tienda: ítem de `de_urls` -> lista de registros crudos. Importa Playwright solo aquí."""
     from pc_scraper.scrapers.cgscomputer import CGSComputerScraper
     from pc_scraper.scrapers.compuvision import CompuVisionScraper
@@ -32,6 +35,8 @@ def scrapers_reales() -> dict[str, Scraper]:
 
     cgs, cs, mk, imp = CGSComputerScraper(), ComputerShopperScraper(), MemoryKingsScraper(), ImpactoScraper()
     cv = CompuVisionScraper()  # una instancia por corrida: guarda la tasa y las categorías ya pedidas
+    for codigo, scraper in {"001": cgs, "002": cs, "003": mk, "004": imp, "005": cv}.items():
+        scraper.al_descargar = capturas.receptor(codigo)
     return {
         "001": lambda item: asyncio.run(cgs.scrape_category(item)),
         "002": lambda item: list(cs.scrape_category(item)),
@@ -59,7 +64,11 @@ def main() -> int:
 
     # autocommit: `Carga` abre sus propias transacciones (`conn.transaction()`), una por tienda.
     with psycopg.connect(**cfg.db.parametros(), autocommit=True) as conn:
-        return ejecutar_corrida(conn, items, scrapers_reales(), FuenteBCRP(), cfg.cierre)
+        capturas = Capturas()
+        return ejecutar_corrida(
+            conn, items, scrapers_reales(capturas), FuenteBCRP(), cfg.cierre, capturas=capturas,
+            dir_copias=Path(os.environ.get("SNAPSHOTS_DIR") or CARPETA), canal=canal_desde_entorno(),
+        )
 
 
 if __name__ == "__main__":

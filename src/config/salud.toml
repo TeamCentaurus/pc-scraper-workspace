@@ -1,0 +1,19 @@
+# Salud del scraper (spec scraper/salud-y-reparacion R1, R5; D3). Los umbrales se ajustan con las primeras corridas reales.
+# Cada chequeo falla si su valor es MAYOR que el umbral (fracciones de 0 a 1).
+
+[umbrales]
+H2 = 0.50  # caída de la cantidad de productos frente a la última corrida ok
+H3 = 0.10  # productos sin precio válido
+H4 = 0.20  # productos sin marca de stock
+H5 = 0.40  # productos sin marca detectada (Genérico)
+H6 = 0.05  # productos cuyo precio US$ cambió más que H6_cambio_precio
+H6_cambio_precio = 0.70
+H7 = 0.05  # links descartados (R5)
+
+# R5: el link de un producto debe ser https y de estos dominios (o un subdominio).
+[dominios_link]
+"001" = ["cgs-computer.pe"]
+"002" = ["computershopperu.com"]
+"003" = ["memorykings.pe"]
+"004" = ["impacto.com.pe"]
+"005" = ["compuvisionperu.pe"]

@@ -71,7 +71,8 @@ def test_corrida_completa_carga_las_4_tiendas_cierra_y_revalida():
     assert codigo == EXIT_OK
     run = db.runs[0]
     assert run["status"] == "ok" and run["started_at"] == AHORA and run["loaded_at"] == AHORA
-    assert {c: s["status"] for c, s in run["stores"].items()} == {"001": "ok", "002": "ok", "003": "ok", "004": "ok"}
+    assert {c: s["status"] for c, s in run["stores"].items()} == {
+        "001": "ok", "002": "ok", "003": "ok", "004": "ok", "homologar": "ok"}
     assert {p["datetime_scraper"] for p in db.products.values()} == {AHORA}  # R2: una hora por corrida
     assert {c.split("-")[0] for c in db.products} == {"001", "002", "003", "004"}
     assert http.llamadas == ["http://django-internal:8000/api/v1/internal/scrape-runs/1/close/", "https://x.pe/api/revalidate"]
@@ -92,7 +93,8 @@ def test_e4_una_tienda_cae_las_demas_cargan_y_es_partial():
 
     codigo, db, http = correr(scrapers={**SCRAPERS, "001": cae})
     assert codigo == EXIT_OK and db.runs[0]["status"] == "partial"
-    assert db.runs[0]["stores"]["001"] == {"status": "error", "error": "TimeoutError"}
+    entrada = db.runs[0]["stores"]["001"]
+    assert (entrada["status"], entrada["error"]) == ("error", "TimeoutError")
     assert not any(c.startswith("001-") for c in db.products)
     assert len(http.llamadas) == 2  # partial también cierra y revalida
 

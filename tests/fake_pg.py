@@ -19,16 +19,18 @@ class FakePg:
         self.companies = {n: i for i, n in enumerate(companies, start=1)}
         self.brands, self.categories = {}, {}
         self.products, self.prices, self.stocks, self.runs = {}, [], [], []
+        self.groups = {}
         self.sql = []  # todo lo ejecutado, en orden
         self.commits = self.rollbacks = 0
         self.fail_when = None  # callable(sql, params) -> excepción o None
 
     # ---- estado transaccional
     def _snap(self):
-        return copy.deepcopy((self.brands, self.categories, self.products, self.prices, self.stocks, self.runs))
+        return copy.deepcopy((self.brands, self.categories, self.products, self.prices, self.stocks, self.runs,
+                              self.groups))
 
     def _restore(self, s):
-        self.brands, self.categories, self.products, self.prices, self.stocks, self.runs = s
+        self.brands, self.categories, self.products, self.prices, self.stocks, self.runs, self.groups = s
 
     @contextmanager
     def transaction(self):
@@ -90,6 +92,37 @@ class _Cur:
         elif s.startswith("UPDATE products_scraperun SET status = %s"):
             r = next(r for r in db.runs if r["id"] == params[3])
             r["status"], r["stores"], r["loaded_at"] = params[0], params[1].obj, params[2]
+        elif s.startswith("SELECT started_at, stores ->"):
+            previas = [r for r in db.runs if r["stores"].get(params[0], {}).get("status") in params[2]]
+            if previas:
+                r = max(previas, key=lambda r: r["started_at"])
+                self._rows = [(r["started_at"], str(r["stores"][params[0]]["products"]))]
+        elif s.startswith("SELECT code, price_usd FROM products_price"):
+            self._rows = [(p["code"], p["price_usd"]) for p in db.prices
+                          if p["datetime_scraper"] == params[0] and p["code"] in params[1]]
+        elif s.startswith("UPDATE products_scraperun SET status = 'partial'"):
+            r = next(r for r in db.runs if r["id"] == params[1])
+            r["status"], r["stores"] = "partial", params[0].obj
+        elif s.startswith("SELECT p.code, p.company_id"):
+            nombres = {i: n for n, i in db.companies.items()}
+            marcas = {i: n for n, i in db.brands.items()}
+            self._rows = [
+                (p["code"], p["company_id"], nombres[p["company_id"]], p["brand_id"], marcas[p["brand_id"]],
+                 p["category_id"], p["name"], p["price_usd"], p["datetime_scraper"], p["group_id"],
+                 p["group_source"], p["group_locked"], p["mpn"])
+                for p in db.products.values()]
+        elif s.startswith("SELECT id, mpn, brand_id, category_id FROM products_productgroup"):
+            self._rows = [(g["id"], g["mpn"], g["brand_id"], g["category_id"]) for g in db.groups.values()]
+        elif s.startswith("INSERT INTO products_productgroup"):
+            gid = len(db.groups) + 1
+            db.groups[gid] = dict(zip(("mpn", "name", "brand_id", "category_id", "created_at"), params), id=gid)
+            self._rows = [(gid,)]
+        elif s.startswith("UPDATE products_product SET group_id"):
+            p = db.products[params[2]]
+            if not p["group_locked"]:
+                p["group_id"], p["group_source"] = params[0], params[1]
+        elif s.startswith("DELETE FROM products_productgroup"):
+            del db.groups[params[0]]
         elif s.startswith("SELECT id FROM products_company"):
             self._rows = [(db.companies[params[0]],)] if params[0] in db.companies else []
         elif m := re.match(r"INSERT INTO products_(brand|category) \(name\)", s):
@@ -109,7 +142,7 @@ class _Cur:
                 raise AssertionError("el upsert de productos debe ser ON CONFLICT (code) DO UPDATE")
             previa = db.products.get(fila["code"])
             if previa is None:
-                db.products[fila["code"]] = {**fila, "group_id": None, "group_locked": False}
+                db.products[fila["code"]] = {**fila, "group_id": None, "group_source": None, "group_locked": False}
             else:
                 nuevos = {c: fila[c] for c in actualizadas}
                 if "image = COALESCE(EXCLUDED.image" in s and nuevos.get("image") is None:
