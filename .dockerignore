@@ -9,3 +9,5 @@ tests
 pruebas.ipynb
 resultado_productos.json
 *.md
+# copias de salud (salud-y-reparacion R3)
+snapshots/

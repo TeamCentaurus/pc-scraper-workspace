@@ -7,7 +7,8 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Iterable, Optional
+from typing import Iterable, Optional, Sequence
+from urllib.parse import urlparse
 
 from pc_scraper.categorias import categoria_canonica, descartado_por_titulo
 from pc_scraper.parsers.marcas import MARCA_GENERICA, resolver_marca
@@ -31,6 +32,27 @@ _CENTINELAS = {"", "sin dato", "sin id", "sin código", "sin codigo", "sin nombr
 
 class RegistroDescartado(ValueError):
     """El producto no se puede cargar (B1, B2 de moneda, link inválido...). Se avisa y la tienda sigue."""
+
+
+class LinkNoValido(RegistroDescartado):
+    """R5 de salud-y-reparacion: link ausente, demasiado largo, sin https o de otro dominio (cuenta para H7)."""
+
+
+class SinPrecio(RegistroDescartado):
+    """Sin precio válido (cuenta para H3)."""
+
+
+def _es_https(url: str) -> bool:
+    return urlparse(url).scheme == "https"
+
+
+def _dominio_permitido(url: str, dominios: Sequence[str]) -> bool:
+    try:
+        u = urlparse(url)
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return False
+    return u.scheme == "https" and any(host == d or host.endswith("." + d) for d in dominios)
 
 
 @dataclass(frozen=True)
@@ -72,12 +94,14 @@ def normalizar_registro(
     scraped_at: datetime,
     tc: Optional[TipoCambio] = None,
     hoy: Optional[date] = None,
+    dominios: Optional[Sequence[str]] = None,
 ) -> RegistroNormalizado:
     """Registro crudo de un scraper -> `RegistroNormalizado`.
 
     `category` ya es la canónica (use `categorias.categoria_canonica`). `scraped_at` es la hora única de la corrida
     (R2) y debe llevar zona. Lanza `RegistroDescartado` si el producto no es cargable; los errores de TC
-    (`TipoCambioAusente`/`TipoCambioVencido`) se propagan: son error de la tienda (R8).
+    (`TipoCambioAusente`/`TipoCambioVencido`) se propagan: son error de la tienda (R8). Con `dominios` (la corrida
+    siempre los pasa) el link debe ser https y de uno de ellos o de un subdominio (salud-y-reparacion R5).
     """
     if store_code not in TIENDAS:
         raise ValueError(f"tienda desconocida: {store_code!r}")
@@ -97,17 +121,22 @@ def normalizar_registro(
         nombre = nombre[:MAX_NAME].rstrip()
     link = _limpio(crudo.get("link"))
     if not link or len(link) > MAX_URL:
-        raise RegistroDescartado(f"{code}: link ausente o de más de {MAX_URL} caracteres")
+        raise LinkNoValido(f"{code}: link ausente o de más de {MAX_URL} caracteres")
+    if dominios is not None and not _dominio_permitido(link, dominios):
+        raise LinkNoValido(f"{code}: link sin https o de un dominio ajeno a la tienda")
     imagen = _limpio(crudo.get("imagen"))
     if imagen and len(imagen) > MAX_URL:  # B7
         logger.warning("%s: URL de imagen de %d caracteres, se descarta la imagen", code, len(imagen))
+        imagen = None
+    if imagen and dominios is not None and not _es_https(imagen):  # salud R5: el producto se conserva
+        logger.warning("%s: la imagen no es https, se descarta la imagen", code)
         imagen = None
     try:
         precio = normalizar_precio(
             str(crudo.get("precio") or ""), texto_usd=_limpio(crudo.get("precio_usd")), tc=tc, hoy=hoy
         )
     except PrecioInvalido as e:
-        raise RegistroDescartado(f"{code}: precio inválido ({e})") from e
+        raise SinPrecio(f"{code}: precio inválido ({e})") from e
     stock = crudo.get("stock")
     if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:  # B2: nunca un negativo
         stock = None
@@ -140,6 +169,8 @@ class ResultadoNormalizacion:
     genericos: int = 0  # D4: productos sin marca detectable
     sin_stock_marca: int = 0  # stock R4: sin marca de stock reconocible
     filtrados: int = 0  # R5b: ajenos a la categoría según su título (no son error)
+    sin_precio: int = 0  # salud H3 (incluidos en `descartados`)
+    links_invalidos: int = 0  # salud H7 (incluidos en `descartados`)
 
 
 def normalizar_tienda(
@@ -149,6 +180,7 @@ def normalizar_tienda(
     scraped_at: datetime,
     tc: Optional[TipoCambio] = None,
     hoy: Optional[date] = None,
+    dominios: Optional[Sequence[str]] = None,
 ) -> ResultadoNormalizacion:
     """Normaliza todo lo que devolvió una tienda: pares `(item_de_de_urls, registro_crudo)`.
 
@@ -169,10 +201,13 @@ def normalizar_tienda(
         categoria = categoria_canonica(item, str(crudo.get("nombre") or ""))
         try:
             reg = normalizar_registro(
-                crudo, store_code=store_code, category=categoria, scraped_at=scraped_at, tc=tc, hoy=hoy
+                crudo, store_code=store_code, category=categoria, scraped_at=scraped_at, tc=tc, hoy=hoy,
+                dominios=dominios,
             )
         except RegistroDescartado as e:
             res.descartados += 1
+            res.sin_precio += isinstance(e, SinPrecio)
+            res.links_invalidos += isinstance(e, LinkNoValido)
             logger.warning("Producto descartado en %s: %s", store_code, e)
             continue
         if reg.code in vistos:  # R6 / B2
@@ -195,7 +230,9 @@ def normalizar_tienda(
         logger.warning("Tienda %s: %d productos sin marca detectable (marca %r)", store_code, res.genericos,
                        MARCA_GENERICA)
     if not res.registros:
-        raise RegistroDescartado(f"tienda {store_code} sin productos cargables (R7)")
+        error = RegistroDescartado(f"tienda {store_code} sin productos cargables (R7)")
+        error.resultado = res  # los chequeos de salud necesitan los contadores
+        raise error
     if res.sin_stock_marca:  # stock R4 / B3: más de la mitad = probable cambio de HTML
         nivel = logging.WARNING if res.sin_stock_marca * 2 > len(res.registros) else logging.INFO
         logger.log(nivel, "%s: %d de %d productos sin marca de stock", TIENDAS[store_code], res.sin_stock_marca,

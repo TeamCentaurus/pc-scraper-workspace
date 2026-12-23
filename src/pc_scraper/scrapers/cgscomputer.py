@@ -20,6 +20,7 @@ class CGSComputerScraper:
 
     def __init__(self, base_domain: str = "https://cgs-computer.pe/categorias/"):
         self.base_domain = base_domain
+        self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
 
     def extract_products_from_html(self, html: str, current_page_num: int = 1) -> List[Dict[str, str]]:
         """
@@ -107,10 +108,13 @@ class CGSComputerScraper:
                     await page.locator("div.product-inner").first.wait_for(state="visible", timeout=5000)
                 except PlaywrightTimeoutError:
                     logging.info("No se detectaron tarjetas de productos. Finalizando recorrido.")
+                    self.al_descargar(await page.content(), "html")
                     break
 
                 # 4. Extraer datos y acumularlos
-                productos_de_pagina = self.extract_products_from_html(await page.content(), num_pagina)
+                html = await page.content()
+                self.al_descargar(html, "html")
+                productos_de_pagina = self.extract_products_from_html(html, num_pagina)
                 todos_los_productos.extend(productos_de_pagina)
                 logging.info(f"Productos extraídos en la página {num_pagina}: {len(productos_de_pagina)}")
 

@@ -1,0 +1,69 @@
+# Tests en cada PR y publicación de la imagen en ECR (SC-033; spec despliegue-beta R1, A13).
+# Al mergear a main construye y publica (etiqueta = SHA del commit). Al publicar un release NO reconstruye: agrega la
+# etiqueta de versión a la imagen de ese SHA (ADR 0015: producción despliega la misma imagen probada).
+# AWS por OIDC, sin claves: variable AWS_REGION y secreto AWS_ROLE_ARN (secreto porque el ARN lleva el número de cuenta
+# y el repo es público). Sin la variable, `publicar` se salta.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.5"
+      # Los `-m postgres` se saltan: necesitan las migraciones del backend, que están en otro repo privado.
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest
+
+  publicar:
+    needs: test
+    if: github.event_name != 'pull_request' && vars.AWS_REGION != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          mask-aws-account-id: true # el repo es público
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+      - name: Construir y publicar la imagen
+        if: github.event_name == 'push'
+        env:
+          REGISTRO: ${{ steps.ecr.outputs.registry }}
+        run: |
+          imagen="$REGISTRO/compufinder-scraper:$GITHUB_SHA"
+          docker build -t "$imagen" .
+          docker push "$imagen"
+      - name: Etiquetar con la versión la imagen ya publicada
+        if: github.event_name == 'release'
+        env:
+          REGISTRO: ${{ steps.ecr.outputs.registry }}
+          VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          repo="$REGISTRO/compufinder-scraper"
+          if ! docker buildx imagetools inspect "$repo:$GITHUB_SHA" > /dev/null; then
+            echo "::error::No se pudo leer en ECR la imagen del commit $GITHUB_SHA. El release debe salir de un commit de main ya publicado (si su CI sigue corriendo, espera y relanza este job)."
+            exit 1
+          fi
+          docker buildx imagetools create --prefer-index=false -t "$repo:$VERSION" "$repo:$GITHUB_SHA"

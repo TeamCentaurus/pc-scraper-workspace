@@ -137,18 +137,32 @@ Viven en `../compufinder-workspace/specs/`: `carga-scraper`, `moneda-usd`, `scra
   `tests/test_cierre.py`. El contrato del cierre coincide con el backend (BE-064). Mergeado (PR #7).
 - [x] **SC-032** Revalidación del front (R11, B4): en `cierre.py`, 3 reintentos; si falla, la corrida queda cerrada.
   Mergeado (PR #7).
-- [ ] **SC-033** Publicar la imagen en ECR · Spec: `despliegue-beta` (R1, §4). Necesita la cuenta AWS.
+- [~] **SC-033** Publicar la imagen en ECR · Spec: `despliegue-beta` (R1, §4). Necesita la cuenta AWS.
   - Done when: imagen en ECR, definición de tarea y variables documentadas; E5 y E7 verificados.
+  - Hecho (2026-12-22): `.github/workflows/ci.yml` (tests en PR; publica con OIDC si existe `vars.AWS_REGION`,
+    con el rol de `secrets.AWS_ROLE_ARN`; el release re-etiqueta la imagen del SHA, ADR 0015), README §3.2, `pylance` fuera y `pytest-playwright` en dev, `chmod` en la capa de Chromium.
+  - Imagen: 3,3 GB → 1,53 GB (comprimida 892 → 419 MB), con `playwright install --only-shell`. Verificado sin red y
+    como uid 1000: el scraper de CGS recorre dos páginas locales y `main` sin variables sale con código 1 y el motivo.
+  - Sin verificar: el workflow en GitHub.
+  - Falta: cuenta AWS (A6, A10, A13), E5 y E7. Los `-m postgres` no corren en CI (necesitan las migraciones del backend).
 
 ## Bloque 5 — Salud · Spec: `../compufinder-workspace/specs/scraper/salud-y-reparacion.md`
 
-- [ ] **SC-040** Chequeos H1–H7, `status` y `checks` en `products_scraperun.stores` (R1, R2). Done when: E1, E2, B1, B2 con test.
-- [ ] **SC-041** Copias en `snapshots/` (30 días) y aviso por correo al terminar (R3, R4, D1). Done when: E1 con test.
-- [ ] **SC-042** Validación de links e imágenes (R5). Done when: E3 con test.
+- [x] **SC-040** Chequeos H1–H7, `status` y `checks` en `products_scraperun.stores` (R1, R2). Done when: E1, E2, B1, B2 con test.
+  - `salud.py`, `src/config/salud.toml`, `tests/test_salud.py` (2026-12-22, sin commit).
+  - H2/H6 comparan con la última corrida en la que la tienda cargó (`ok` o `degraded`, `contrato-datos`).
+- [x] **SC-041** Copias en `snapshots/` (30 días) y aviso por correo al terminar (R3, R4, D1). Done when: E1 con test.
+  - `copias.py`, `aviso.py` (SMTP; probado solo con dobles). Falta: cuenta de correo, variables en `.env.example` y en
+    `deploy/`, y dónde persisten las copias en Fargate (D4).
+- [x] **SC-042** Validación de links e imágenes (R5). Done when: E3 con test.
 
 ## Bloque 6 — Homologación · Spec: `../compufinder-workspace/specs/homologacion-productos.md` (ADR 0018)
 
-- [ ] **SC-050** Paso `homologar`, fase 1 (R1–R4, R10), portando `grouping.py`. Done when: E1–E3, E8, B1–B3 con test.
+- [x] **SC-050** Paso `homologar`, fase 1 (R1–R4, R10), portando `grouping.py`. Done when: E1–E3, E8, B1–B3 con test.
+  - `homologacion.py`, `tests/test_homologacion.py` y un test `-m postgres` (2026-12-22, sin commit).
+  - ❗ Se despliega junto con BE-072: si el cierre sigue corriendo `agrupar_productos`, pisa los grupos.
+  - Sin prefijo para MPN truncados de Impacto (decisión del lead, pendiente de consultar al dueño): fase 2.
+  - R2: solo `group_locked` fija una oferta; una `llm` sin MPN en común se conserva.
 - [ ] **SC-052** Prueba de modelos LLM: ~100 pares etiquetados por el dueño, tabla comparativa (D1). Va antes de SC-051.
   Done when: tabla con aciertos, falsos positivos, costo y latencia; el dueño elige el modelo.
 - [ ] **SC-051** Fase 2 con LLM, validador, caché y tope (R5–R9, R11). Done when: E4–E7, B4, B5 con test (LLM simulado).

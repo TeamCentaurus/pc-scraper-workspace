@@ -83,6 +83,75 @@ La configuración llega por variables de entorno (lista en `.env.example`). No s
 - `canonical` (obligatorio, spec `carga-scraper` R5): categoría canónica de `src/pc_scraper/categorias.py` (11, D5). `name` es solo el nombre de la tienda y nunca se escribe en la base.
 - El archivo se versiona (excepción en `.gitignore`); las URLs no son secretas.
 
+### 3.2 Imagen y despliegue en AWS (spec `despliegue-beta`)
+
+`.github/workflows/ci.yml` corre `uv run pytest` en cada PR. Al mergear a `main` publica `compufinder-scraper` en ECR
+con el SHA del commit como etiqueta. Al publicar un release no la reconstruye: le agrega la etiqueta de versión a la
+imagen de ese SHA (ADR 0015), y falla si no está en ECR. Usa OIDC (sin claves de AWS) y necesita
+en Actions la variable `AWS_REGION` y el secreto `AWS_ROLE_ARN` (el repo es público y el ARN lleva el número de
+cuenta). Mientras no exista `AWS_REGION`, la publicación se salta: crear el secreto antes que la variable.
+
+El rol de `AWS_ROLE_ARN` debe poder asumirse desde este repo en `refs/heads/main` (merge) y en `refs/tags/*`
+(release), y solo publicar en ECR (el release además necesita leer la imagen: `ecr:BatchGetImage` y
+`ecr:GetDownloadUrlForLayer`).
+
+**Definición de tarea de Fargate** (CPU y memoria son un punto de partida, sin medir en una corrida completa: revisar
+las métricas de las primeras corridas):
+
+| Ajuste | Valor |
+| ------ | ----- |
+| Plataforma | Linux `X86_64` |
+| CPU / memoria | 1 vCPU / 2 GB (subir a 3 GB si la tarea muere por memoria) |
+| Disco efímero | 20 GB (el valor por defecto) |
+| Imagen | `compufinder-scraper:<etiqueta>`; cambiar de etiqueta es una revisión nueva de la definición |
+| Comando | el de la imagen (`python -m pc_scraper.main`), un solo contenedor |
+| Red | subred pública con IP pública (sale a las tiendas y al BCRP), sin puertos de entrada |
+| Logs | `awslogs` hacia CloudWatch |
+| Roles | ejecución: leer ECR y los parámetros de SSM, escribir logs. Tarea: S3 de imágenes (cuando exista SC-016) |
+
+Secretos, en `secrets` de la definición, desde SSM Parameter Store (`SecureString`):
+
+- `DB_PASSWORD`
+- `PIPELINE_SECRET`
+- `REVALIDATE_SECRET`
+
+Valores normales, en `environment`:
+
+- `DB_NAME`
+- `DB_USER`
+- `HOST`
+- `PORT`
+- `PIPELINE_URL`
+- `REVALIDATE_URL` (la URL final, sin redirecciones)
+- `TZ` (`America/Lima`)
+- `IMAGES_BUCKET` e `IMAGES_CDN_URL` (spec `imagenes-s3`; el código todavía no las lee, SC-016)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `ALERTA_REMITENTE`, `ALERTA_DESTINO` (aviso por correo, §3.3) y el secreto
+  `SMTP_PASSWORD` (desde SSM)
+
+---
+
+### 3.3 Salud de la corrida (spec `scraper/salud-y-reparacion`, fase 1)
+
+- **Chequeos H1–H7** por tienda antes de cargar. Umbrales y dominios permitidos de los links en
+  `src/config/salud.toml`. Una tienda en `error` no se carga; en `degraded` se carga con aviso. El detalle queda en
+  `products_scraperun.stores` (`checks`, `products_prev`, `snapshot`).
+- **Copias:** hasta 5 páginas ya descargadas de cada tienda en `error` o `degraded`, en
+  `snapshots/<fecha Lima>/<tienda>/` (`SNAPSHOTS_DIR` cambia la carpeta; en la imagen es `/app/snapshots`). Se borran a
+  los 30 días. En Fargate el disco muere con la tarea: para conservarlas hace falta un volumen o S3.
+- **Aviso:** correo por SMTP con STARTTLS. Sin las variables `SMTP_*` y `ALERTA_*` se registra en el log y la corrida
+  sigue.
+
+---
+
+### 3.4 Homologación, fase 1 (spec `homologacion-productos`)
+
+Después de cargar y antes del cierre, `homologacion.py` junta en `products_productgroup` las ofertas vigentes del mismo
+MPN, marca y categoría de dos o más tiendas (hasta 35 % de diferencia en US$), y nunca mueve una con `group_locked`.
+Las métricas quedan en `stores["homologar"]`; si falla, los precios se mantienen y la corrida queda `partial`. El cierre
+del backend no debe correr `agrupar_productos` (BE-072).
+
+---
+
 ## 4. Tiendas
 
 | Código | Tienda | Sitio | Técnica | Paginación | Moneda publicada (muestras reales) |

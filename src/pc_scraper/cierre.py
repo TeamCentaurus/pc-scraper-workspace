@@ -1,6 +1,6 @@
 """Cierre del pipeline (spec carga-scraper R10, R11, R12, D2; SC-031, SC-032).
 
-Después de una corrida `ok` o `partial`: 1) el backend refresca estadísticas, agrupa y pone `finished_at`
+Después de una corrida `ok` o `partial`: 1) el backend refresca estadísticas y pone `finished_at`
 (`POST <PIPELINE_URL>/scrape-runs/<id>/close/` con `x-pipeline-secret`); 2) solo si fue 2xx, el scraper pide al
 front invalidar la caché (`POST <REVALIDATE_URL>` con `x-revalidate-secret`). El scraper no replica el SQL del backend.
 Los secretos vienen del entorno y nunca se registran en logs.

@@ -16,16 +16,19 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-# Dependencias primero (capa cacheable); Chromium con sus librerías del sistema.
+# Dependencias primero (capa cacheable); Chromium con sus librerías del sistema. `--only-shell`: solo el navegador sin
+# pantalla, que es el que usa `headless=True`; un scraper con `headless=False` no arrancaría en esta imagen.
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev --no-install-project \
-    && uv run --no-sync playwright install --with-deps chromium \
+    && uv run --no-sync playwright install --with-deps --only-shell chromium \
+    && chmod -R a+rX /ms-playwright \
     && rm -rf /var/lib/apt/lists/*
+# El chmod va en la misma capa que la instalación: en otra, Docker duplicaría el navegador completo.
 
 COPY src ./src
 
 # Sin root. (Playwright lanza Chromium sin su sandbox por defecto.)
-RUN useradd --create-home scraper && chmod -R a+rX /ms-playwright
+RUN useradd --create-home scraper && install -d -o scraper -g scraper /app/snapshots
 USER scraper
 
 # Termina con código != 0 si la corrida falla (la alarma de CloudWatch avisa, R6).

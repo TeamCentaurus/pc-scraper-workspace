@@ -1,5 +1,5 @@
 """Carga a PostgreSQL (spec carga-scraper R1–R3, R6–R9; SC-020, SC-021, SC-022). Solo INSERT/UPDATE/SELECT: sin DDL,
-sin DELETE, sin tocar `group_id` ni `group_locked` de `products_product` ni el `slug` de los catálogos (lo pone un trigger). Recibe una conexión psycopg 3 ya abierta (la crea quien
+sin DELETE, sin tocar `group_id` (lo escribe `homologacion.py`) ni `group_locked` de `products_product` ni el `slug` de los catálogos (lo pone un trigger). Recibe una conexión psycopg 3 ya abierta (la crea quien
 orquesta con `DB_*` del entorno, R12).
 """
 
@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Mapping, Optional, Sequence
 
 from pc_scraper.registro import TIENDAS, RegistroNormalizado
+from pc_scraper.salud import ESTADOS_REFERENCIA, Referencia
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,11 @@ SQL_INSERT_PRICE = (
     "datetime_scraper) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
 )
 SQL_INSERT_STOCK = "INSERT INTO products_stock (code, stock, datetime_scraper) VALUES (%s, %s, %s)"
+SQL_ULTIMA_CARGA = (
+    "SELECT started_at, stores -> %s::text ->> 'products' FROM products_scraperun "
+    "WHERE stores -> %s::text ->> 'status' = ANY(%s) ORDER BY started_at DESC LIMIT 1"
+)
+SQL_PRECIOS_DE_CORRIDA = "SELECT code, price_usd FROM products_price WHERE datetime_scraper = %s AND code = ANY(%s)"
 _TABLAS_CATALOGO = {"brand": "products_brand", "category": "products_category"}
 
 
@@ -101,11 +107,20 @@ class Carga:
                 cur.execute("UPDATE products_scraperun SET status = 'failed', stores = %s WHERE id = %s",
                             (Jsonb(dict(stores)), run_id))
 
+    def marcar_parcial(self, run_id: int, stores: Mapping[str, Any]) -> None:
+        """La carga terminó bien pero un paso posterior (`homologar`) falló."""
+        from psycopg.types.json import Jsonb
+
+        with self._conn.transaction():
+            with self._conn.cursor() as cur:
+                cur.execute("UPDATE products_scraperun SET status = 'partial', stores = %s WHERE id = %s",
+                            (Jsonb(dict(stores)), run_id))
+
     def cerrar_estado(self, run_id: int, stores: Mapping[str, Any], esperadas: Sequence[str]) -> str:
         """R9: `ok` si cargaron todas, `partial` si al menos 1, `failed` si ninguna. Escribe `status`, `stores`, `loaded_at`."""
         from psycopg.types.json import Jsonb
 
-        ok = sum(1 for c in esperadas if stores.get(c, {}).get("status") == "ok")
+        ok = sum(1 for c in esperadas if stores.get(c, {}).get("status") in ("ok", "degraded"))  # degraded carga
         status = "ok" if ok == len(esperadas) else "partial" if ok else "failed"
         with self._conn.transaction():
             with self._conn.cursor() as cur:
@@ -114,6 +129,18 @@ class Carga:
                     (status, Jsonb(dict(stores)), self._ahora(), run_id),
                 )
         return status
+
+    # ---------------------------------------------------------------- referencia de salud (H2, H6)
+    def referencia(self, codigo: str, codes: Sequence[str]) -> Optional[Referencia]:
+        """Última carga de la tienda que sirve de comparación, con los precios US$ de `codes` en ella. None = primera (B1)."""
+        with self._conn.transaction():
+            with self._conn.cursor() as cur:
+                cur.execute(SQL_ULTIMA_CARGA, (codigo, codigo, list(ESTADOS_REFERENCIA)))
+                fila = cur.fetchone()
+                if fila is None or fila[1] is None:
+                    return None
+                cur.execute(SQL_PRECIOS_DE_CORRIDA, (fila[0], list(codes)))
+                return Referencia(int(fila[1]), dict(cur.fetchall()))
 
     # ---------------------------------------------------------------- una tienda (R3)
     def cargar_tienda(self, started_at: datetime, registros: Sequence[RegistroNormalizado]) -> int:
@@ -176,11 +203,13 @@ def ejecutar_carga(
     started_at: datetime,
     tiendas: Mapping[str, Productor],
     esperadas: Sequence[str] = tuple(TIENDAS),
+    completar: Optional[Callable[[str, dict], dict]] = None,
 ) -> ResultadoCorrida:
     """Una corrida: crea la fila, carga cada tienda con su transacción y fija el estado (R3, R7–R9).
 
     `tiendas[codigo]()` devuelve los registros ya normalizados o lanza (R7, TC vencido R8...): esa tienda queda
     `error` y se sigue con las demás (E4). No se llama al cierre del pipeline aquí (lo decide el estado, R9/R10).
+    `completar(codigo, entrada)` puede añadir a `stores[codigo]` (salud) antes de guardarlo.
     """
     if not esperadas:
         raise ValueError("`esperadas` no puede estar vacío")
@@ -198,6 +227,8 @@ def ejecutar_carga(
             except Exception as e:  # una tienda no tumba a las demás
                 logger.error("Tienda %s con error: %s", codigo, type(e).__name__)
                 stores[codigo] = {"status": "error", "error": type(e).__name__}
+            if completar is not None:
+                stores[codigo] = completar(codigo, stores[codigo])
             carga.guardar_stores(run_id, stores)
         status = carga.cerrar_estado(run_id, stores, esperadas)
         cerrada = True

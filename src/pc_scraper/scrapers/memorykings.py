@@ -26,6 +26,7 @@ class MemoryKingsScraper:
         self.base_domain = base_domain
         self.session = requests.Session()
         self.session.headers.update(self.HEADERS)
+        self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
 
     def _fetch_page(self, url: str) -> Optional[BeautifulSoup]:
         """Realiza la petición HTTP y devuelve un objeto BeautifulSoup."""
@@ -33,6 +34,7 @@ class MemoryKingsScraper:
             response = self.session.get(url, timeout=15)
             response.raise_for_status()
             response.encoding = 'utf-8'
+            self.al_descargar(response.text, "html")
             return BeautifulSoup(response.text, 'html.parser')
         except requests.RequestException as e:
             logging.error(f"Error de red al intentar acceder a {url}: {e}")
