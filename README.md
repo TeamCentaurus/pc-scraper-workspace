@@ -109,6 +109,9 @@ las métricas de las primeras corridas):
 | Logs | `awslogs` hacia CloudWatch |
 | Roles | ejecución: leer ECR y los parámetros de SSM, escribir logs. Tarea: S3 de imágenes (cuando exista SC-016) |
 
+Variables opcionales de las copias (§3.3): `SNAPSHOTS_BUCKET` y `SNAPSHOTS_PREFIX`; el rol de la tarea necesita
+`s3:PutObject` sobre ese prefijo.
+
 Secretos, en `secrets` de la definición, desde SSM Parameter Store (`SecureString`):
 
 - `DB_PASSWORD`
@@ -136,8 +139,20 @@ Valores normales, en `environment`:
   `src/config/salud.toml`. Una tienda en `error` no se carga; en `degraded` se carga con aviso. El detalle queda en
   `products_scraperun.stores` (`checks`, `products_prev`, `snapshot`).
 - **Copias:** hasta 5 páginas ya descargadas de cada tienda en `error` o `degraded`, en
-  `snapshots/<fecha Lima>/<tienda>/` (`SNAPSHOTS_DIR` cambia la carpeta; en la imagen es `/app/snapshots`). Se borran a
-  los 30 días. En Fargate el disco muere con la tarea: para conservarlas hace falta un volumen o S3.
+  `snapshots/<fecha Lima>/<tienda>/` (`SNAPSHOTS_DIR` cambia la carpeta; en la imagen es `/app/snapshots`). Las páginas
+  con error HTTP o 0 productos van primero (`fallo-N`), con un `indice.json` que dice de qué URL salió cada una; si la
+  tienda quedó `ok`, solo se guardan esas. Localmente se borran a los 30 días.
+- **Copias en S3:** con `SNAPSHOTS_BUCKET` (y `SNAPSHOTS_PREFIX`, opcional) se suben además a
+  `<prefijo>/snapshots/<fecha>/<tienda>/<HHMMSSZ>/<archivo>`, con las credenciales estándar de boto3 (rol de la tarea).
+  Solo hace falta `s3:PutObject` sobre `<prefijo>/snapshots/*`; el borrado a los 30 días es una regla de ciclo de vida
+  del bucket. Un fallo al subir queda en el log y no afecta la corrida.
+- **Diagnóstico por página:** una página con error HTTP o sin productos (tiendas 001–003) deja una línea
+  `Diagnóstico …` con URL pedida y final, código, tamaño, `<title>` y las cabeceras `server`, `cf-ray`, `cf-mitigated`,
+  `content-type` y `retry-after`. Nunca cookies.
+- **Solo diagnóstico:** `python -m pc_scraper.main --solo-diagnostico --tiendas 001,002,003` descarga, registra y sube
+  hasta 40 páginas por tienda. No abre la base, no pide `DB_*` ni las variables del cierre, no consulta el TC, no
+  revalida y no envía correo. Genera tráfico real. `--tiendas` solo se admite en este modo: una carga parcial está sin
+  decidir (`carga-scraper` R9).
 - **Aviso:** correo por SMTP con STARTTLS. Sin las variables `SMTP_*` y `ALERTA_*` se registra en el log y la corrida
   sigue.
 

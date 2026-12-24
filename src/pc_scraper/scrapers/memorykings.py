@@ -5,6 +5,7 @@ from typing import Iterator, Dict, Optional
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
+from pc_scraper.diagnostico import de_respuesta, diagnosticar
 from pc_scraper.parsers.stock import parsear_stock
 
 # Configuración estándar de logging
@@ -27,17 +28,25 @@ class MemoryKingsScraper:
         self.session = requests.Session()
         self.session.headers.update(self.HEADERS)
         self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
+        self.al_fallar = lambda contenido, extension, info: None  # página con error o sin productos (SC-045)
+        self._ultima = None  # última respuesta leída, para diagnosticar una página sin productos
 
     def _fetch_page(self, url: str) -> Optional[BeautifulSoup]:
         """Realiza la petición HTTP y devuelve un objeto BeautifulSoup."""
+        self._ultima = response = None
         try:
             response = self.session.get(url, timeout=15)
-            response.raise_for_status()
             response.encoding = 'utf-8'
+            response.raise_for_status()  # Verifica si hay errores 404, 500, etc.
+            self._ultima = response
             self.al_descargar(response.text, "html")
             return BeautifulSoup(response.text, 'html.parser')
         except requests.RequestException as e:
-            logging.error(f"Error de red al intentar acceder a {url}: {e}")
+            logging.error(f"Error de red al intentar acceder a {url}: {type(e).__name__}")  # sin la URL final
+            if response is None:  # no llegó respuesta (timeout, conexión)
+                self.al_fallar(None, "html", diagnosticar("003", url, type(e).__name__))
+            else:  # el cuerpo del error (p. ej. un 403) también se guarda
+                self.al_fallar(response.text, "html", de_respuesta("003", url, "error_http", response))
             return None
 
     @staticmethod
@@ -129,8 +138,13 @@ class MemoryKingsScraper:
         Una sola página: ❓ si las subcategorías paginan (SC-013).
         """
         soup = self._fetch_page(url)
-        if soup:
-            yield from self._extract_products(soup)
+        if not soup:
+            return
+        productos = list(self._extract_products(soup))
+        if not productos:
+            info = de_respuesta("003", url, "sin_productos", self._ultima)
+            self.al_fallar(getattr(self._ultima, "text", None), "html", info)
+        yield from productos
 
     def scrape_category(self, category: dict) -> Iterator[Dict[str, str]]:
         """

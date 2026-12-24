@@ -15,7 +15,7 @@ from typing import Any, Callable, Mapping, Optional, Sequence
 from pc_scraper.aviso import Canal, avisar, componer
 from pc_scraper.carga import Carga, CorridaEnCurso, ResultadoCorrida, ejecutar_carga, utcnow
 from pc_scraper.cierre import CierreFallido, ConfigCierre, ResultadoCierre, cerrar_pipeline
-from pc_scraper.copias import Capturas, purgar
+from pc_scraper.copias import Capturas, SubidorS3, purgar
 from pc_scraper.homologacion import homologar
 from pc_scraper.registro import RegistroDescartado, normalizar_tienda
 from pc_scraper.salud import DEGRADED, ERROR, ConfigSalud, TiendaEnError, evaluar
@@ -48,6 +48,7 @@ def ejecutar_corrida(
     capturas: Optional[Capturas] = None,
     dir_copias: Optional[Path] = None,
     canal: Optional[Canal] = None,
+    subidor: Optional[SubidorS3] = None,
 ) -> int:
     """Una corrida diaria. Devuelve el código de salida del proceso (0 = ok o parcial, 1 = falló).
 
@@ -98,8 +99,11 @@ def ejecutar_corrida(
         if entrada["status"] == "ok" and info.get("estado") == DEGRADED:
             entrada["status"] = DEGRADED
         entrada["snapshot"] = None
-        if entrada["status"] != "ok" and capturas is not None and dir_copias is not None:  # R3
-            entrada["snapshot"] = capturas.escribir(codigo, dir_copias, hoy)
+        if capturas is not None and dir_copias is not None:  # R3
+            sana = entrada["status"] == "ok"
+            if not sana or capturas.hay_fallos(codigo):  # SC-045: de una tienda sana, solo las páginas que fallaron
+                entrada["snapshot"] = capturas.escribir(
+                    codigo, dir_copias, hoy, solo_fallidas=sana, subidor=subidor, marca=_marca(started_at))
         return entrada
 
     try:
@@ -120,6 +124,43 @@ def ejecutar_corrida(
         return EXIT_FALLO
     _log_cierre(cierre)
     return EXIT_FALLO if resultado.status == "failed" else EXIT_OK
+
+
+def _marca(momento: datetime) -> str:
+    return momento.astimezone(timezone.utc).strftime("%H%M%SZ")
+
+
+def ejecutar_diagnostico(
+    items_por_tienda: Mapping[str, Sequence[dict]],
+    scrapers: Mapping[str, Scraper],
+    capturas: Capturas,
+    dir_copias: Path,
+    *,
+    subidor: Optional[SubidorS3] = None,
+    ahora: Callable[[], datetime] = utcnow,
+) -> int:
+    """SC-045: descarga y guarda copias, sin base, TC, cierre, revalidación ni correo.
+
+    Una categoría que lanza no corta las demás: interesa ver todas.
+    """
+    started_at = ahora()
+    hoy = hoy_lima(started_at)
+    purgar(dir_copias, hoy)
+    for codigo, items in items_por_tienda.items():
+        if codigo not in scrapers:
+            continue
+        total = 0
+        for item in items:
+            try:
+                n = len(scrapers[codigo](item))
+            except Exception as e:
+                logger.error("Diagnóstico tienda %s: %s falló (%s)", codigo, item["url"], type(e).__name__)
+                continue
+            total += n
+            logger.info("Diagnóstico tienda %s: %s -> %d registros", codigo, item["url"], n)
+        ruta = capturas.escribir(codigo, dir_copias, hoy, subidor=subidor, marca=_marca(started_at))
+        logger.info("Diagnóstico tienda %s: %d registros crudos; copia: %s", codigo, total, ruta)
+    return EXIT_OK
 
 
 def _homologar(conn, carga: Carga, resultado: ResultadoCorrida, momento: datetime) -> None:
