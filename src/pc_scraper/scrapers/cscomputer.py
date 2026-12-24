@@ -3,6 +3,7 @@ import requests
 from typing import Iterator, Dict, Optional
 from bs4 import BeautifulSoup, Tag
 
+from pc_scraper.diagnostico import de_respuesta, diagnosticar
 from pc_scraper.parsers.stock import parsear_stock
 
 # Configuración estándar de logging (PEP 8 recomienda evitar print)
@@ -25,17 +26,25 @@ class ComputerShopperScraper:
         self.session = requests.Session()
         self.session.headers.update(self.HEADERS)
         self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
+        self.al_fallar = lambda contenido, extension, info: None  # página con error o sin productos (SC-045)
+        self._ultima = None  # última respuesta leída, para diagnosticar una página sin productos
 
     def _fetch_page(self, url: str) -> Optional[BeautifulSoup]:
         """Realiza la petición HTTP y devuelve un objeto BeautifulSoup."""
+        self._ultima = response = None
         try:
             response = self.session.get(url, timeout=15)
-            response.raise_for_status()  # Verifica si hay errores 404, 500, etc.
             response.encoding = 'utf-8'
+            response.raise_for_status()  # Verifica si hay errores 404, 500, etc.
+            self._ultima = response
             self.al_descargar(response.text, "html")
             return BeautifulSoup(response.text, 'html.parser')
         except requests.RequestException as e:
-            logging.error(f"Error de red al intentar acceder a {url}: {e}")
+            logging.error(f"Error de red al intentar acceder a {url}: {type(e).__name__}")  # sin la URL final
+            if response is None:  # no llegó respuesta (timeout, conexión)
+                self.al_fallar(None, "html", diagnosticar("002", url, type(e).__name__))
+            else:  # el cuerpo del error (p. ej. un 403) también se guarda
+                self.al_fallar(response.text, "html", de_respuesta("002", url, "error_http", response))
             return None
 
     @staticmethod
@@ -108,6 +117,12 @@ class ComputerShopperScraper:
             productos_en_pagina = list(self._extract_products(soup, page))
             
             if not productos_en_pagina:
+                # Después de la página 1 es el fin normal de la paginación: solo se anota en el log.
+                if page == 1:
+                    info = de_respuesta("002", url, "sin_productos", self._ultima)
+                    self.al_fallar(getattr(self._ultima, "text", None), "html", info)
+                else:
+                    de_respuesta("002", url, "fin_de_paginacion", self._ultima, nivel=logging.INFO)
                 logging.info(f"No se encontraron más productos en la página {page}. Fin de la categoría.")
                 break  # Condición de salida: ya no hay contenedores de producto
                 
