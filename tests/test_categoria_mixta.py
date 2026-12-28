@@ -1,6 +1,7 @@
 """Categoría mixta por título (decisión del dueño S1 / de_urls D5, spec carga-scraper R5). Sin red.
 
-Las palabras clave viven en la config (`clasificador`), no en el código.
+Las palabras clave viven en la config (`clasificador`), no en el código. Desde SC-047 ningún ítem de `de_urls.json` lo
+usa; el mecanismo se sigue probando con el ítem de este archivo.
 """
 
 import json
@@ -18,7 +19,7 @@ CLASIFICADOR = {"default": "Cases", "reglas": [
     {"canonical": "Fuentes de poder", "palabras": ["fuente", "psu", "80 plus"], "regex": [r"\b\d{3,4}\s?w\b"],
      "excluir": ["case con fuente"]}]}
 ITEM = {"name": "Case | Fuentes", "canonical": ["Cases", "Fuentes de poder"], "clasificador": CLASIFICADOR,
-        "url": "https://www.memorykings.pe/subcategorias/29/case-fuentes"}
+        "url": "https://www.memorykings.pe/listados/276/case-mid-tower"}
 
 
 @pytest.mark.parametrize("titulo,esperada", [

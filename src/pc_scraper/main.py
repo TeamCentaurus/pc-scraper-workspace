@@ -47,7 +47,7 @@ def scrapers_reales(capturas: Capturas) -> dict[str, Scraper]:
     return {
         "001": lambda item: asyncio.run(cgs.scrape_category(item)),
         "002": lambda item: list(cs.scrape_category(item)),
-        "003": lambda item: list(mk.scrape_listing(item["url"])),  # de_urls lista subcategorías (hojas)
+        "003": lambda item: list(mk.scrape_listing(item["url"])),  # de_urls lista listados (no índices)
         "004": lambda item: imp.scrape_category(item["url"]),
         "005": cv.scrape_category,
     }

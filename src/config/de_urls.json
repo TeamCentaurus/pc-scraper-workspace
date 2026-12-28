@@ -153,70 +153,168 @@
       {
         "name": "Procesadores",
         "canonical": "Procesadores",
-        "url": "https://www.memorykings.pe/subcategorias/26/procesadores"
+        "url": [
+          "https://www.memorykings.pe/listados/650/procesadores-amd-ryzen-3000-series-socket-am4",
+          "https://www.memorykings.pe/listados/750/procesadores-amd-ryzen-5000-series-socket-am4",
+          "https://www.memorykings.pe/listados/166/procesadores-amd-ryzen-7000-series-socket-am5",
+          "https://www.memorykings.pe/listados/556/procesadores-amd-ryzen-8000-series-socket-am5",
+          "https://www.memorykings.pe/listados/1281/procesadores-amd-ryzen-9000-series-socket-am5",
+          "https://www.memorykings.pe/listados/811/procesadores-amd-ryzen-threadripper-socket-de-cpu-str5",
+          "https://www.memorykings.pe/listados/160/procesadores-intel-core-12ᵃ-generacion-socket-lga-1700",
+          "https://www.memorykings.pe/listados/1269/procesadores-intel-core-14ᵃ-generacion-socket-lga-1700",
+          "https://www.memorykings.pe/listados/1287/procesadores-intel-core-ultra-socket-lga-1851-optimizada-para-ia"
+        ]
       },
       {
         "name": "Placas Madre",
         "canonical": "Placas madre",
-        "url": "https://www.memorykings.pe/subcategorias/27/placas-madre"
+        "url": [
+          "https://www.memorykings.pe/listados/1115/placas-amd-socket-am4-chipset-a520",
+          "https://www.memorykings.pe/listados/1114/placas-amd-socket-am4-chipset-b550",
+          "https://www.memorykings.pe/listados/560/placas-amd-socket-am5-chipset-a620",
+          "https://www.memorykings.pe/listados/1229/placas-amd-socket-am5-chipset-b650",
+          "https://www.memorykings.pe/listados/1333/placas-amd-socket-am5-chipset-b840",
+          "https://www.memorykings.pe/listados/1317/placas-amd-socket-am5-chipset-b850",
+          "https://www.memorykings.pe/listados/1286/placas-amd-socket-am5-chipset-x870",
+          "https://www.memorykings.pe/listados/168/placas-amd-threadripper-socket-str5-chipset-amd-trx50",
+          "https://www.memorykings.pe/listados/810/placas-intel-socket-1700-chipset-b760",
+          "https://www.memorykings.pe/listados/744/placas-intel-socket-1700-chipset-h610",
+          "https://www.memorykings.pe/listados/1228/placas-intel-socket-1700-chipset-z790",
+          "https://www.memorykings.pe/listados/1078/placas-intel-ultra-socket-1851-chipset-b860",
+          "https://www.memorykings.pe/listados/449/placas-intel-ultra-socket-1851-chipset-h810",
+          "https://www.memorykings.pe/listados/1288/placas-intel-ultra-socket-1851-chipset-z890"
+        ]
       },
       {
         "name": "Memorias: RAM DIMM | SO-DIMM",
         "canonical": "Memorias RAM",
-        "url": "https://www.memorykings.pe/subcategorias/20/memorias-ram-dimm-so-dimm"
+        "url": [
+          "https://www.memorykings.pe/listados/646/memorias-ram-ddr4-3000-series",
+          "https://www.memorykings.pe/listados/1079/memorias-ram-ddr5-all",
+          "https://www.memorykings.pe/listados/668/memorias-ram-ddr5-4000-series",
+          "https://www.memorykings.pe/listados/876/memorias-ram-ddr5-5000-series",
+          "https://www.memorykings.pe/listados/1259/memorias-ram-ddr5-6000-series",
+          "https://www.memorykings.pe/listados/1260/memorias-ram-ddr5-7000-series",
+          "https://www.memorykings.pe/listados/120/memorias-ram-ddr5-amd-expo",
+          "https://www.memorykings.pe/listados/122/memorias-sodimm-ddr3",
+          "https://www.memorykings.pe/listados/641/memorias-sodimm-ddr4",
+          "https://www.memorykings.pe/listados/1000/memorias-sodimm-ddr5"
+        ]
       },
       {
         "name": "Tarjetas Gráficas",
         "canonical": "Tarjetas de video",
         "url": [
-          "https://www.memorykings.pe/subcategorias/16/tarjetas-graficas-nvidia-geforce-rtx-quadro",
-          "https://www.memorykings.pe/subcategorias/64/tarjetas-graficas-amd-radeon-rx-intel-arc"
+          "https://www.memorykings.pe/listados/558/tarjetas-graficas-geforce-gt-series",
+          "https://www.memorykings.pe/listados/1179/tarjetas-graficas-nvidia-geforce-rtx-3050",
+          "https://www.memorykings.pe/listados/1332/tarjetas-graficas-nvidia-geforce-rtx-5060",
+          "https://www.memorykings.pe/listados/471/tarjetas-graficas-nvidia-quadro-profesional",
+          "https://www.memorykings.pe/listados/1151/tarjetas-graficas-amd-radeon-500-series"
         ]
       },
       {
         "name": "Discos Duro | Almacenamiento",
         "canonical": "Almacenamiento",
         "url": [
-          "https://www.memorykings.pe/subcategorias/57/discos-duro-almacenamiento-interno",
-          "https://www.memorykings.pe/subcategorias/24/discos-duro-almacenamiento-externo"
+          "https://www.memorykings.pe/listados/589/discos-duro-enterprise-para-data-center",
+          "https://www.memorykings.pe/listados/144/discos-duro-hdd-desktop",
+          "https://www.memorykings.pe/listados/550/discos-duro-hdd-para-video-vigilancia",
+          "https://www.memorykings.pe/listados/549/discos-duro-hdd-red-nas-para-almacenamiento-nas",
+          "https://www.memorykings.pe/listados/335/memorias-micro-sd",
+          "https://www.memorykings.pe/listados/916/memorias-micro-sd-afinadas-para-camaras-de-videovigilancia",
+          "https://www.memorykings.pe/listados/474/memorias-sd-para-camaras-de-foto-y-video",
+          "https://www.memorykings.pe/listados/836/unidad-ssd-m-2-2230-pcie",
+          "https://www.memorykings.pe/listados/1005/unidad-ssd-m-2-pcie-all",
+          "https://www.memorykings.pe/listados/438/unidad-ssd-sata-2-5",
+          "https://www.memorykings.pe/listados/733/unidad-ssd-enterprise-para-data-center",
+          "https://www.memorykings.pe/listados/1089/unidad-ssd-entornos-nas-network-attached-storage",
+          "https://www.memorykings.pe/listados/249/almacenamiento-nas-all",
+          "https://www.memorykings.pe/listados/225/almacenamiento-nas-0tb-disco-opcional",
+          "https://www.memorykings.pe/listados/1011/almacenamiento-nas-video-vigilancia",
+          "https://www.memorykings.pe/listados/573/almacenamiento-nas-rackeable",
+          "https://www.memorykings.pe/listados/396/discos-duro-hdd-2-5-usb",
+          "https://www.memorykings.pe/listados/387/discos-duro-hdd-2-5-usb-rugged",
+          "https://www.memorykings.pe/listados/942/discos-duro-hdd-2-5-usb-c",
+          "https://www.memorykings.pe/listados/47/memorias-usb",
+          "https://www.memorykings.pe/listados/473/memorias-usb-c",
+          "https://www.memorykings.pe/listados/852/unidad-optica-dvd",
+          "https://www.memorykings.pe/listados/729/unidad-ssd-usb",
+          "https://www.memorykings.pe/listados/475/unidad-ssd-usb-usb-c-soluciones"
         ]
       },
       {
-        "name": "Case | Fuentes",
-        "canonical": [
-          "Cases",
-          "Fuentes de poder"
-        ],
-        "url": "https://www.memorykings.pe/subcategorias/29/case-fuentes",
-        "clasificador": {
-          "default": "Cases",
-          "reglas": [
-            {
-              "canonical": "Fuentes de poder",
-              "palabras": [
-                "fuente",
-                "psu",
-                "80 plus"
-              ],
-              "regex": [
-                "\\b\\d{3,4}\\s?w\\b"
-              ],
-              "excluir": [
-                "case con fuente"
-              ]
-            }
-          ]
-        }
+        "name": "Case",
+        "canonical": "Cases",
+        "url": [
+          "https://www.memorykings.pe/listados/171/case-full-tower",
+          "https://www.memorykings.pe/listados/276/case-mid-tower",
+          "https://www.memorykings.pe/listados/402/case-mini-tower",
+          "https://www.memorykings.pe/listados/172/case-ultra-mini-itx",
+          "https://www.memorykings.pe/listados/892/case-edicion-limitada",
+          "https://www.memorykings.pe/listados/871/case-con-estructura-abierta",
+          "https://www.memorykings.pe/listados/603/case-edition-white-color",
+          "https://www.memorykings.pe/listados/809/case-gaming-con-fuente",
+          "https://www.memorykings.pe/listados/170/case-slim-mini-con-fuente",
+          "https://www.memorykings.pe/listados/306/case-workpro-con-fuente"
+        ]
+      },
+      {
+        "name": "Fuentes",
+        "canonical": "Fuentes de poder",
+        "url": [
+          "https://www.memorykings.pe/listados/1023/fuentes-basicos",
+          "https://www.memorykings.pe/listados/277/fuentes-con-certificacion-80-plus-bronze",
+          "https://www.memorykings.pe/listados/461/fuentes-con-certificacion-80-plus-gold",
+          "https://www.memorykings.pe/listados/229/fuentes-con-certificacion-80-plus-platinum",
+          "https://www.memorykings.pe/listados/356/fuentes-con-certificacion-80-plus-silver",
+          "https://www.memorykings.pe/listados/590/fuentes-con-certificacion-80-plus-titanium",
+          "https://www.memorykings.pe/listados/392/fuentes-gaming-de-entrada-sin-certificacion",
+          "https://www.memorykings.pe/listados/278/fuentes-gaming-edition-white-color",
+          "https://www.memorykings.pe/listados/347/fuentes-gaming-sfx-con-certificacion-80-plus",
+          "https://www.memorykings.pe/listados/519/fuentes-potentes-mayor-a-1000w"
+        ]
       },
       {
         "name": "Cooler de refrigeración",
         "canonical": "Refrigeración",
-        "url": "https://www.memorykings.pe/subcategorias/72/cooler-de-refrigeracion"
+        "url": [
+          "https://www.memorykings.pe/listados/987/cooler-cpu-air-series",
+          "https://www.memorykings.pe/listados/1214/cooler-cpu-liquid-120-1x120mm",
+          "https://www.memorykings.pe/listados/988/cooler-cpu-liquid-240-2x120mm",
+          "https://www.memorykings.pe/listados/1216/cooler-cpu-liquid-280-2x140mm",
+          "https://www.memorykings.pe/listados/1215/cooler-cpu-liquid-360-3x120mm",
+          "https://www.memorykings.pe/listados/990/cooler-para-case-120mm-140mm-200mm",
+          "https://www.memorykings.pe/listados/543/cooler-para-laptops"
+        ]
       },
       {
         "name": "Monitores, Pantallas",
         "canonical": "Monitores",
-        "url": "https://www.memorykings.pe/subcategorias/31/monitores-pantallas",
+        "url": [
+          "https://www.memorykings.pe/listados/331/monitores-15-6-pulgadas",
+          "https://www.memorykings.pe/listados/337/monitores-22-pulgadas",
+          "https://www.memorykings.pe/listados/191/monitores-24-pulgadas",
+          "https://www.memorykings.pe/listados/189/monitores-27-pulgadas",
+          "https://www.memorykings.pe/listados/317/monitores-32-pulgadas",
+          "https://www.memorykings.pe/listados/592/monitores-curvo",
+          "https://www.memorykings.pe/listados/582/monitores-gaming",
+          "https://www.memorykings.pe/listados/453/monitores-pivote",
+          "https://www.memorykings.pe/listados/1073/monitores-portatil",
+          "https://www.memorykings.pe/listados/220/monitores-tactiles",
+          "https://www.memorykings.pe/listados/693/monitores-tactiles-pos",
+          "https://www.memorykings.pe/listados/568/monitores-ultrawide",
+          "https://www.memorykings.pe/listados/869/monitores-workpro",
+          "https://www.memorykings.pe/listados/1048/monitores-1080p-full-hd",
+          "https://www.memorykings.pe/listados/378/monitores-2k-quad-hd",
+          "https://www.memorykings.pe/listados/593/monitores-4k-uhd-5k-uhd",
+          "https://www.memorykings.pe/listados/1356/monitores-compatible-con-ps5-y-xbox",
+          "https://www.memorykings.pe/listados/233/monitores-con-smart-tv",
+          "https://www.memorykings.pe/listados/1015/monitores-con-soporte-ergonomico-articulable",
+          "https://www.memorykings.pe/listados/626/monitores-con-webcam-microfono-parlante-integrado",
+          "https://www.memorykings.pe/listados/899/monitores-edition-white-color",
+          "https://www.memorykings.pe/listados/839/monitores-for-mac",
+          "https://www.memorykings.pe/listados/190/monitores-gama-de-color-adobe-rgb-srgb-dci-p3"
+        ],
         "descartar": {
           "palabras": [
             "proyector",
@@ -238,22 +336,105 @@
       {
         "name": "Laptops",
         "canonical": "Laptops",
-        "url": "https://www.memorykings.pe/subcategorias/19/laptops"
+        "url": [
+          "https://www.memorykings.pe/listados/247/laptops-core-i3",
+          "https://www.memorykings.pe/listados/258/laptops-core-i5",
+          "https://www.memorykings.pe/listados/257/laptops-core-i7",
+          "https://www.memorykings.pe/listados/927/laptops-core-i9",
+          "https://www.memorykings.pe/listados/464/laptops-core-ultra-5-ia",
+          "https://www.memorykings.pe/listados/465/laptops-core-ultra-7-ia",
+          "https://www.memorykings.pe/listados/1263/laptops-core-ultra-9-ia",
+          "https://www.memorykings.pe/listados/284/laptops-intel-pentium",
+          "https://www.memorykings.pe/listados/888/laptops-ryzen-3",
+          "https://www.memorykings.pe/listados/915/laptops-ryzen-5",
+          "https://www.memorykings.pe/listados/388/laptops-ryzen-7",
+          "https://www.memorykings.pe/listados/467/laptops-ryzen-9",
+          "https://www.memorykings.pe/listados/1028/laptops-ryzen-ia",
+          "https://www.memorykings.pe/listados/1074/laptops-14-pulgadas",
+          "https://www.memorykings.pe/listados/917/laptops-15-3-15-6-pulgadas",
+          "https://www.memorykings.pe/listados/1235/laptops-16-pulgadas",
+          "https://www.memorykings.pe/listados/840/laptops-17-3-18-pulgadas",
+          "https://www.memorykings.pe/listados/281/laptops-con-grafico-dedicado-geforce",
+          "https://www.memorykings.pe/listados/1264/laptops-con-grafico-dedicado-quadro",
+          "https://www.memorykings.pe/listados/1274/laptops-con-pantalla-tactiles",
+          "https://www.memorykings.pe/listados/1044/laptops-con-windows-11-home",
+          "https://www.memorykings.pe/listados/1140/laptops-con-windows-11-pro",
+          "https://www.memorykings.pe/listados/457/laptops-creators-diseno-edicion-profesional",
+          "https://www.memorykings.pe/listados/579/laptops-gaming-creators-intel",
+          "https://www.memorykings.pe/listados/202/laptops-gaming-creators-ryzen",
+          "https://www.memorykings.pe/listados/1275/laptops-para-empresas-negocios",
+          "https://www.memorykings.pe/listados/211/laptops-para-home-student",
+          "https://www.memorykings.pe/listados/390/laptops-workstation"
+        ]
       },
       {
         "name": "Periféricos",
         "canonical": "Periféricos",
         "url": [
-          "https://www.memorykings.pe/subcategorias/30/teclados",
-          "https://www.memorykings.pe/subcategorias/32/mouse",
-          "https://www.memorykings.pe/subcategorias/45/audifonos-auriculares-microfonos",
-          "https://www.memorykings.pe/subcategorias/33/parlantes"
+          "https://www.memorykings.pe/listados/909/combo-teclado-mouse-bluetooth-workpro",
+          "https://www.memorykings.pe/listados/943/combo-teclado-mouse-gaming-wireless-bluetooth",
+          "https://www.memorykings.pe/listados/537/combo-teclado-mouse-usb-gaming",
+          "https://www.memorykings.pe/listados/177/combo-teclado-mouse-usb-workpro",
+          "https://www.memorykings.pe/listados/184/combo-teclado-mouse-wireless-workpro",
+          "https://www.memorykings.pe/listados/511/teclados-bluetooth",
+          "https://www.memorykings.pe/listados/901/teclados-gaming-tkl",
+          "https://www.memorykings.pe/listados/1124/teclados-gaming-bluetooth-wireless",
+          "https://www.memorykings.pe/listados/538/teclados-gaming-con-teclas-macro",
+          "https://www.memorykings.pe/listados/182/teclados-gaming-usb",
+          "https://www.memorykings.pe/listados/728/teclados-numerico",
+          "https://www.memorykings.pe/listados/1049/teclados-stream-desk-consolas-de-control-digitales",
+          "https://www.memorykings.pe/listados/178/teclados-usb-workpro",
+          "https://www.memorykings.pe/listados/296/teclados-usb-workpro-compactos",
+          "https://www.memorykings.pe/listados/510/teclados-wireless-2in1-controles-para-smart-tv",
+          "https://www.memorykings.pe/listados/734/teclados-wireless-workpro",
+          "https://www.memorykings.pe/listados/213/mouse-bluetooth-gaming",
+          "https://www.memorykings.pe/listados/252/mouse-bluetooth-workpro",
+          "https://www.memorykings.pe/listados/873/mouse-gaming-con-botones-macro-programables",
+          "https://www.memorykings.pe/listados/187/mouse-trackball",
+          "https://www.memorykings.pe/listados/433/mouse-ultra-mini-compactos",
+          "https://www.memorykings.pe/listados/185/mouse-usb-gaming",
+          "https://www.memorykings.pe/listados/179/mouse-usb-workpro",
+          "https://www.memorykings.pe/listados/961/mouse-vertical-ergonomia-avanzada",
+          "https://www.memorykings.pe/listados/186/mouse-wireless-gaming",
+          "https://www.memorykings.pe/listados/251/mouse-wireless-workpro",
+          "https://www.memorykings.pe/listados/369/auriculares-bluetooth-noise",
+          "https://www.memorykings.pe/listados/280/auriculares-bluetooth-para-deportistas",
+          "https://www.memorykings.pe/listados/854/auriculares-bluetooth-true-earbuds",
+          "https://www.memorykings.pe/listados/576/auriculares-bluetooth-true-earbuds-gaming",
+          "https://www.memorykings.pe/listados/907/auriculares-3-5mm-handsfree",
+          "https://www.memorykings.pe/listados/38/auriculares-3-5mm-workpro",
+          "https://www.memorykings.pe/listados/420/auriculares-gaming-3-5mm",
+          "https://www.memorykings.pe/listados/368/auriculares-gaming-usb",
+          "https://www.memorykings.pe/listados/541/auriculares-gaming-wireless-bluetooth",
+          "https://www.memorykings.pe/listados/768/auriculares-para-call-center",
+          "https://www.memorykings.pe/listados/270/auriculares-usb-workpro",
+          "https://www.memorykings.pe/listados/267/microfonos",
+          "https://www.memorykings.pe/listados/1/parlantes-2-0",
+          "https://www.memorykings.pe/listados/194/parlantes-2-1",
+          "https://www.memorykings.pe/listados/195/parlantes-5-1-7-1",
+          "https://www.memorykings.pe/listados/900/parlantes-barra",
+          "https://www.memorykings.pe/listados/535/parlantes-bluetooth",
+          "https://www.memorykings.pe/listados/964/parlantes-bluetooth-portables-con-bateria",
+          "https://www.memorykings.pe/listados/766/parlantes-gaming",
+          "https://www.memorykings.pe/listados/430/parlantes-iluminacion-rgb",
+          "https://www.memorykings.pe/listados/893/parlantes-multimedia-con-reproductor-usb-microsd-radio-fm-mp3-etc",
+          "https://www.memorykings.pe/listados/861/parlantes-para-computadoras-mk-rino",
+          "https://www.memorykings.pe/listados/529/parlantes-peliculas-karaoke-fiestas",
+          "https://www.memorykings.pe/listados/834/parlantes-profesionales-potencia-y-rendimiento-eventos-en-vivo"
         ]
       },
       {
         "name": "Periféricos: cámaras web",
         "canonical": "Periféricos",
-        "url": "https://www.memorykings.pe/subcategorias/7/camaras-web-foto-video-streaming-drones",
+        "url": [
+          "https://www.memorykings.pe/listados/606/camaras-de-video-conferencia-profesional",
+          "https://www.memorykings.pe/listados/332/camaras-para-streaming",
+          "https://www.memorykings.pe/listados/176/camaras-webcam-all",
+          "https://www.memorykings.pe/listados/944/camaras-webcam-2k-qhd-1440p",
+          "https://www.memorykings.pe/listados/1249/camaras-webcam-4k-uhd-3840p",
+          "https://www.memorykings.pe/listados/30/camaras-webcam-fhd-1080p",
+          "https://www.memorykings.pe/listados/175/camaras-webcam-hd-720p"
+        ],
         "descartar": {
           "palabras": [
             "camara de seguridad",

@@ -74,7 +74,8 @@ def cargar_de_urls(ruta: Path) -> dict[str, list[dict]]:
 
     Ignora claves que empiezan con `_` (notas), tiendas candidatas (`_candidata`) y las que no están en `TIENDAS`;
     expande las URL en lista (MemoryKings). Un ítem sin URL se salta con aviso; sin `canonical` válido es error de
-    configuración (carga-scraper R5): la corrida no arranca.
+    configuración (carga-scraper R5): la corrida no arranca. Tampoco con un índice `/subcategorias/` de MemoryKings,
+    que no trae productos (SC-047).
     """
     try:
         datos = json.loads(Path(ruta).read_text(encoding="utf-8"))
@@ -97,6 +98,9 @@ def cargar_de_urls(ruta: Path) -> dict[str, list[dict]]:
                 validar_item(item)
             except CategoriaInvalida as e:
                 raise ConfigInvalida(f"tienda {codigo}: {e}") from e
+            if codigo == "003" and any("/subcategorias/" in u for u in urls):
+                raise ConfigInvalida(f"tienda 003, categoría {item.get('name')!r}: `/subcategorias/` es un índice sin "
+                                     "productos; usa las URL `/listados/`")
             for u in urls:
                 items.append({**{k: v for k, v in item.items() if not k.startswith("_")}, "url": u})
         if items:
