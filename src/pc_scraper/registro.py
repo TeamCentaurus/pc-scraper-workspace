@@ -26,6 +26,8 @@ TIENDAS: dict[str, str] = {  # contrato-scraper §3: nombres exactos de `product
 }
 MAX_CODE, MAX_NAME, MAX_URL = 50, 200, 300
 MAX_EJEMPLOS = 5  # R5b: títulos de ejemplo en el aviso de descarte
+PRECIO_USD_MINIMO = Decimal("1.00")  # R5c (D8): se carga desde este valor, incluido
+PRECIO_USD_TOPE = Decimal("50000.00")  # R5c (D8): este valor o más es un precio falso
 _CENTINELAS = {"", "sin dato", "sin id", "sin código", "sin codigo", "sin nombre", "sin link", "sin imagen",
                "sin precio", "none", "null"}
 
@@ -137,6 +139,8 @@ def normalizar_registro(
         )
     except PrecioInvalido as e:
         raise SinPrecio(f"{code}: precio inválido ({e})") from e
+    if not PRECIO_USD_MINIMO <= precio.price_usd < PRECIO_USD_TOPE:  # R5c: sobre el US$ final (store o fx)
+        raise SinPrecio(f"{code}: precio falso, price_usd {precio.price_usd} fuera de rango (R5c)")
     stock = crudo.get("stock")
     if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:  # B2: nunca un negativo
         stock = None
