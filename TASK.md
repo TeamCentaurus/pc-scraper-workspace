@@ -155,6 +155,15 @@ Viven en `../compufinder-workspace/specs/`: `carga-scraper`, `moneda-usd`, `scra
   - `copias.py`, `aviso.py` (SMTP; probado solo con dobles). Falta: cuenta de correo, variables en `.env.example` y en
     `deploy/`, y dónde persisten las copias en Fargate (D4).
 - [x] **SC-042** Validación de links e imágenes (R5). Done when: E3 con test.
+- [~] **SC-045** Diagnóstico por página, copias en S3 y corrida de solo diagnóstico · Spec: `salud-y-reparacion` (R3, D4);
+  encargo del dueño del 2026-12-23. Done when: con la corrida de diagnóstico se sabe por qué fallan 001–003.
+  - Hecho (2026-12-23): `diagnostico.py`, `SubidorS3` en `copias.py` (`SNAPSHOTS_BUCKET`,
+    `SNAPSHOTS_PREFIX`), `--solo-diagnostico [--tiendas]` y `tests/test_diagnostico.py`. Sin red.
+  - Falta: variables en `.env.example`, bucket y permiso del rol de tarea (lead), publicar la imagen y correr el
+    diagnóstico (con permiso del dueño).
+  - ❓ Precisar la spec: esta tarea no está en su §7; R3 dice "hasta 5 páginas" (el diagnóstico guarda hasta 40) y solo
+    tiendas `error`/`degraded` (ahora también las páginas caídas de una `ok`).
+  - ❓ ¿Se permite cargar solo algunas tiendas? Choca con `carga-scraper` R9 (`ok` = cargaron todas).
 
 ## Bloque 6 — Homologación · Spec: `../compufinder-workspace/specs/homologacion-productos.md` (ADR 0018)
 

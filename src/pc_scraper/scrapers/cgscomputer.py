@@ -5,7 +5,9 @@ from urllib.parse import urljoin
 # Importar Playwright y su error específico de Timeout
 from bs4 import BeautifulSoup
 
+from pc_scraper.diagnostico import diagnosticar
 from pc_scraper.parsers.stock import parsear_stock
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright, Page, TimeoutError as PlaywrightTimeoutError
 
 # Configurar logging (Reemplaza a los print tradicionales por estándar PEP 8)
@@ -21,6 +23,7 @@ class CGSComputerScraper:
     def __init__(self, base_domain: str = "https://cgs-computer.pe/categorias/"):
         self.base_domain = base_domain
         self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
+        self.al_fallar = lambda contenido, extension, info: None  # página con error o sin productos (SC-045)
 
     def extract_products_from_html(self, html: str, current_page_num: int = 1) -> List[Dict[str, str]]:
         """
@@ -75,6 +78,23 @@ class CGSComputerScraper:
                 
         return None
 
+    async def _fallo(self, page: Page, url: str, respuesta, motivo: str) -> None:
+        """Diagnóstico y copia de la página tal como quedó en el navegador. No lanza por no poder leerla."""
+        try:
+            html = await page.content()
+        except PlaywrightError:
+            html = None
+        info = diagnosticar(
+            "001", url, motivo,
+            url_final=page.url if respuesta is not None or html else None,
+            status=respuesta.status if respuesta is not None else None,
+            cuerpo=html,
+            cabeceras=respuesta.headers if respuesta is not None else None,
+            # tarjetas presentes aunque no visibles: distingue carga lenta u oculta de cambio de diseño
+            tarjetas_en_html=len(BeautifulSoup(html, "html.parser").select("div.product-inner")) if html else None,
+        )
+        self.al_fallar(html, "html", info)
+
     async def scrape_category(self, category: dict) -> List[Dict[str, str]]:
         """
         Método principal que inicia el navegador, gestiona el bucle de páginas
@@ -101,14 +121,18 @@ class CGSComputerScraper:
                 logging.info(f"URL: {url_actual}")
 
                 # 2. Navegar
-                await page.goto(url_actual, wait_until="domcontentloaded")
+                try:
+                    respuesta = await page.goto(url_actual, wait_until="domcontentloaded")
+                except PlaywrightError as e:  # incluye el timeout: se deja rastro y la tienda sigue fallando igual
+                    await self._fallo(page, url_actual, None, type(e).__name__)
+                    raise
 
                 # 3. Validar existencia de productos
                 try:
                     await page.locator("div.product-inner").first.wait_for(state="visible", timeout=5000)
                 except PlaywrightTimeoutError:
                     logging.info("No se detectaron tarjetas de productos. Finalizando recorrido.")
-                    self.al_descargar(await page.content(), "html")
+                    await self._fallo(page, url_actual, respuesta, "sin_tarjetas_visibles")
                     break
 
                 # 4. Extraer datos y acumularlos
@@ -116,6 +140,9 @@ class CGSComputerScraper:
                 self.al_descargar(html, "html")
                 productos_de_pagina = self.extract_products_from_html(html, num_pagina)
                 todos_los_productos.extend(productos_de_pagina)
+                con_error = respuesta is not None and respuesta.status >= 400
+                if con_error or not productos_de_pagina:
+                    await self._fallo(page, url_actual, respuesta, "error_http" if con_error else "sin_productos")
                 logging.info(f"Productos extraídos en la página {num_pagina}: {len(productos_de_pagina)}")
 
                 # 5. Calcular la siguiente iteración
