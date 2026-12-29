@@ -123,6 +123,10 @@ Viven en `../compufinder-workspace/specs/`: `carga-scraper`, `moneda-usd`, `scra
     pasaron otra vez, con el de CompuVision (E5), sobre las migraciones 0001–0013.
   - ❓ Formato exacto de `stores[...]` en error: guardo `{"status": "error", "error": "<NombreDeExcepción>"}` sin el mensaje.
 
+- [x] **SC-046** Filtro de precios falsos · Spec: `carga-scraper` (R5c, D8) (2026-12-28)
+  - Done when: E12, E13, B9 y B10 con test sin red; cada descarte avisa con `code` y precio y cuenta para H3.
+  - `registro.py` (`PRECIO_USD_MINIMO`, `PRECIO_USD_TOPE`) y `tests/test_registro.py`. No borra lo ya cargado.
+
 ## Bloque 4 — Orquestación
 
 - [~] **SC-030** Corrida completa y Dockerfile · Spec: `../compufinder-workspace/specs/despliegue-beta.md` (R6) + `carga-scraper`
