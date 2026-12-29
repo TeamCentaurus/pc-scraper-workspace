@@ -1,7 +1,8 @@
 import logging
 import requests
 import re
-from typing import Iterator, Dict, Optional
+import time
+from typing import Callable, Iterator, Dict, Optional
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
@@ -10,6 +11,8 @@ from pc_scraper.parsers.stock import parsear_stock
 
 # Configuración estándar de logging
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+
+PAUSA_SEGUNDOS = 2.0  # cortesía entre peticiones, como Impacto y CompuVision
 
 class MemoryKingsScraper:
     """
@@ -23,8 +26,10 @@ class MemoryKingsScraper:
         'Accept-Language': 'es-ES,es;q=0.8'
     }
 
-    def __init__(self, base_domain: str = "https://www.memorykings.pe"):
+    def __init__(self, base_domain: str = "https://www.memorykings.pe", dormir: Callable[[float], None] = time.sleep):
         self.base_domain = base_domain
+        self._dormir = dormir
+        self._peticiones = 0
         self.session = requests.Session()
         self.session.headers.update(self.HEADERS)
         self.al_descargar = lambda contenido, extension: None  # copia de salud (R3)
@@ -34,6 +39,9 @@ class MemoryKingsScraper:
     def _fetch_page(self, url: str) -> Optional[BeautifulSoup]:
         """Realiza la petición HTTP y devuelve un objeto BeautifulSoup."""
         self._ultima = response = None
+        if self._peticiones:
+            self._dormir(PAUSA_SEGUNDOS)
+        self._peticiones += 1
         try:
             response = self.session.get(url, timeout=15)
             response.encoding = 'utf-8'
@@ -133,9 +141,10 @@ class MemoryKingsScraper:
             }
 
     def scrape_listing(self, url: str) -> Iterator[Dict[str, str]]:
-        """Productos de UNA página de subcategoría (`/subcategorias/<n>/<slug>`), como las lista `de_urls.json`.
+        """Productos de UNA página de listado (`/listados/<n>/<slug>`), como las lista `de_urls.json`.
 
-        Una sola página: ❓ si las subcategorías paginan (SC-013).
+        Las `/subcategorias/` son índices que solo enlazan a listados: no traen productos (SC-047).
+        Una sola página: ❓ si los listados paginan (SC-013).
         """
         soup = self._fetch_page(url)
         if not soup:

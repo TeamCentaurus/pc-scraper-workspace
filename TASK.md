@@ -102,8 +102,8 @@ Viven en `../compufinder-workspace/specs/`: `carga-scraper`, `moneda-usd`, `scra
     sin ningún dígito (`OEM`).
 - [ ] **SC-011** Precio sin oferta (tachado) y descuento (backend: BE-029, `discount_pct`).
 - [ ] **SC-012** Destacado / oferta de la tienda (backend: BE-040, home "¿La oferta es real?").
-- [ ] **SC-013** MemoryKings: confirmar si las subcategorías tienen paginación (hoy se lee una sola página por
-  subcategoría) y la muestra de formato de precio.
+- [ ] **SC-013** MemoryKings: confirmar si los listados tienen paginación (hoy se lee una sola página por listado;
+  sigue sin confirmar tras SC-047) y la muestra de formato de precio.
 
 - [x] **SC-014** Scraper de CompuVision · Spec: `../compufinder-workspace/specs/tienda-compuvision.md` (R1–R7, E2–E5,
   B1–B4, D1–D4)
@@ -123,9 +123,14 @@ Viven en `../compufinder-workspace/specs/`: `carga-scraper`, `moneda-usd`, `scra
     pasaron otra vez, con el de CompuVision (E5), sobre las migraciones 0001–0013.
   - ❓ Formato exacto de `stores[...]` en error: guardo `{"status": "error", "error": "<NombreDeExcepción>"}` sin el mensaje.
 
-- [x] **SC-046** Filtro de precios falsos · Spec: `carga-scraper` (R5c, D8) (2026-12-28)
-  - Done when: E12, E13, B9 y B10 con test sin red; cada descarte avisa con `code` y precio y cuenta para H3.
-  - `registro.py` (`PRECIO_USD_MINIMO`, `PRECIO_USD_TOPE`) y `tests/test_registro.py`. No borra lo ya cargado.
+- [x] **SC-047** MemoryKings cargaba 0 productos: `de_urls.json` apuntaba a índices `/subcategorias/` en vez de
+  `/listados/` · Spec: `carga-scraper` (R5, R7) (2026-12-28, pendiente de commit)
+  - Done when: la config de 003 solo tiene `/listados/` (un índice es error de configuración), sin listados repetidos;
+    tests sin red de índice (0 productos) y listado.
+  - 197 listados tomados de la grilla de 16 índices del 2026-12-28; pausa de 2 s. `tests/test_memorykings_listados.py`.
+  - Dueño (2026-12-28): aprobó los listados incluidos y excluidos, y separar "Case | Fuentes" en Cases y Fuentes de
+    poder (10 + 10 listados, `canonical` fijo).
+  - Falta: una corrida real. Paginación: SC-013.
 
 ## Bloque 4 — Orquestación
 
@@ -133,7 +138,8 @@ Viven en `../compufinder-workspace/specs/`: `carga-scraper`, `moneda-usd`, `scra
   - Hecho (2026-12-20): `main.py` (termina con código != 0 si falla), `corrida.py`, `config_corrida.py`, `Dockerfile` +
     `.dockerignore`, `tests/test_corrida.py`. CGS `headless=True`; MemoryKings `scrape_listing(url)`.
   - **S1 (dueño, 2026-12-20):** categoría mixta por título (MemoryKings "Case | Fuentes") con `clasificador` en la config
-    (`categorias.py`, `tests/test_categoria_mixta.py`).
+    (`categorias.py`, `tests/test_categoria_mixta.py`). Desde SC-047 (2026-12-28) MemoryKings tiene dos ítems, Cases y
+    Fuentes, y ningún ítem usa `clasificador`; el mecanismo sigue en el código.
   - Verificado (2026-12-21, sin red): la imagen se construye (3,3 GB) y, como `scraper` (uid 1000) con `--network none`,
     importa el paquete, incluye `de_urls.json` y Chromium abre una página local. Sin probar: una corrida completa.
   - Falta: el servicio en `deploy/` (lead), SC-033 y las variables `IMAGES_*` (spec `imagenes-s3`).

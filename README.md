@@ -173,7 +173,7 @@ del backend no debe correr `agrupar_productos` (BE-072).
 | ------ | ------ | ----- | ------- | ---------- | ---------------------------------- |
 | 001 | CGS Computer | cgs-computer.pe | Playwright (`headless=False`) | botón "siguiente" (`li.next a`) | **Solo S/** (`S/. 50.00`) |
 | 002 | Computer Shopper | computershopperu.com | requests + BS4 | `?page=N` hasta que no haya productos | **US$ y S/** (`$ 490,00 (S/ 1.680,70)`) |
-| 003 | MemoryKings | memorykings.pe | requests + BS4 | categoría → subcategorías (una página por subcategoría) | **US$ y S/** (`$ 176.00 ó S/ 619.50`) |
+| 003 | MemoryKings | memorykings.pe | requests + BS4 | lista de `/listados/` en `de_urls.json` (una página por listado, pausa 2 s); `/subcategorias/` son índices | **US$ y S/** (`$ 176.00 ó S/ 619.50`) |
 | 004 | Impacto | impacto.com.pe | requests (buscador Typesense del sitio) | `page`/`per_page=250` hasta `found` | **US$** (`price_sale` menos `discount`) y S/ = US$ × `exchange_rate` del sitio |
 | 005 | CompuVision | compuvisionperu.pe | requests (API JSON de listados) | sin paginación: categoría entera | **US$** (`66.0000`) y S/ = US$ × la tasa de su página |
 

@@ -18,8 +18,8 @@ def _item(tienda, trozo_url):
     return next(i for i in CONFIG[tienda] if trozo_url in i["url"])
 
 
-MONITORES_MK = _item("003", "monitores-pantallas")
-WEBCAMS_MK = _item("003", "camaras-web")
+MONITORES_MK = _item("003", "listados/191/monitores-24-pulgadas")
+WEBCAMS_MK = _item("003", "listados/176/camaras-webcam")
 WEBCAMS_IMPACTO = _item("004", "category=CAMARAS")
 
 
@@ -73,7 +73,7 @@ def test_r5b_webcams_ante_la_duda_se_conserva(titulo, fuera):
 
 
 def test_r5b_el_filtro_no_alcanza_a_los_demas_perifericos():
-    teclados = _item("003", "subcategorias/30/teclados")
+    teclados = _item("003", "listados/182/teclados-gaming-usb")
     assert not descartado_por_titulo(teclados, "Teclado con camara de seguridad incluida")
 
 
