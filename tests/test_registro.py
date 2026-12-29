@@ -9,7 +9,7 @@ import pytest
 from pc_scraper.categorias import CATEGORIAS_CANONICAS, CategoriaInvalida, categoria_canonica
 from pc_scraper.parsers.marcas import MARCA_GENERICA, inferir_marca, resolver_marca
 from pc_scraper.parsers.precios import TipoCambio, TipoCambioAusente, TipoCambioVencido
-from pc_scraper.registro import RegistroDescartado, normalizar_registro, normalizar_tienda
+from pc_scraper.registro import RegistroDescartado, SinPrecio, normalizar_registro, normalizar_tienda
 
 AHORA = datetime(2026, 12, 18, 11, 0, tzinfo=timezone.utc)
 HOY = date(2026, 12, 18)
@@ -175,3 +175,51 @@ def test_r6_si_el_primero_se_descarta_entra_el_segundo():
                             store_code="004", scraped_at=AHORA, tc=TC, hoy=HOY)
     assert len(res.registros) == 1 and res.descartados == 1 and res.duplicados == 0
     assert res.registros[0].category == "Laptops"
+
+
+# --- SC-046: precios falsos (spec carga-scraper R5c, D8) ---
+
+
+def test_sc046_e12_precio_falso_no_carga_avisa_y_el_resto_de_la_tienda_carga(caplog):
+    item = {"name": "laptops", "canonical": "Laptops"}
+    falso = crudo(id_producto="023186", precio="S/ 3499996.50", precio_usd="o $ 999999.00")
+    with caplog.at_level(logging.WARNING):
+        res = normalizar_tienda([(item, falso), (item, crudo())], store_code="004", scraped_at=AHORA)
+    assert [r.code for r in res.registros] == ["004-12345"]
+    assert (res.descartados, res.sin_precio) == (1, 1)  # cuenta para H3
+    assert any("004-023186" in m and "999999.00" in m for m in caplog.messages)
+
+
+@pytest.mark.parametrize("usd", ["2.00", "2.38", "999.00"])
+def test_sc046_e13_precios_bajos_pero_reales_se_cargan(usd):
+    assert reg(crudo(precio_usd=f"o $ {usd}")).price_usd == Decimal(usd)
+
+
+@pytest.mark.parametrize("store", ["001", "002", "003", "004", "005"])
+@pytest.mark.parametrize("usd,carga", [("0.99", False), ("1.00", True), ("49999.99", True), ("50000.00", False)])
+def test_sc046_b9_limites_iguales_en_las_cinco_tiendas(store, usd, carga):
+    c = crudo(precio_usd=f"o $ {usd}")
+    if carga:
+        assert reg(c, store=store).price_usd == Decimal(usd)
+    else:
+        with pytest.raises(SinPrecio, match=rf"{store}-12345: .*{usd}"):
+            reg(c, store=store)
+
+
+@pytest.mark.parametrize(
+    "soles,usd",
+    [
+        ("3.00", None),  # US$ 0.86
+        ("3.48", "1.00"),
+        ("100000.00", "28735.63"),  # los soles pasan de 50000, el US$ calculado no
+        ("174000.00", None),  # US$ 50000.00
+    ],
+)
+def test_sc046_b10_tienda_solo_soles_se_filtra_por_el_usd_calculado(soles, usd):
+    c = crudo(precio=f"S/. {soles}", precio_usd="Sin precio")
+    if usd is None:
+        with pytest.raises(SinPrecio):
+            reg(c, store="001")
+    else:
+        r = reg(c, store="001")
+        assert (r.price_usd, r.price_usd_source) == (Decimal(usd), "fx")

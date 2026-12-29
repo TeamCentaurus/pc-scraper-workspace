@@ -237,6 +237,9 @@ CGS también publica `S/. 1,050.00` en el detalle (miles con `,`).
 
 ### 5.1b Precio normalizado (`parsers/precios.py`, spec `moneda-usd`)
 
+Precios falsos (spec `carga-scraper` R5c): al armar el registro, un producto con `price_usd` final (publicado o
+calculado) menor que 1.00 o desde 50000.00 no se carga; deja un aviso con `code` y precio y cuenta como sin precio (H3).
+
 `normalizar_precio(texto, texto_usd=None, tc=None, hoy=None)` -> `PrecioNormalizado`:
 
 | Campo | Tipo | Descripción |
